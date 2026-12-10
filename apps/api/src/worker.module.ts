@@ -1,24 +1,15 @@
 import { Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { BullModule } from '@nestjs/bullmq';
 import { AppConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
-import type { Env } from './config/env.js';
+import { EmailProcessor } from './mail/email.processor.js';
+import { bullRoot, emailQueue } from './mail/queues.js';
 
 /**
- * Proceso worker: ejecuta los jobs de BullMQ (emails, recordatorios,
- * generación de sesiones). Las colas y procesadores se agregan por fase.
+ * Proceso worker: ejecuta los jobs de BullMQ (emails; luego recordatorios
+ * y generación de sesiones).
  */
 @Module({
-  imports: [
-    AppConfigModule,
-    DatabaseModule,
-    BullModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) => ({
-        connection: { url: config.get('REDIS_URL', { infer: true }) },
-      }),
-    }),
-  ],
+  imports: [AppConfigModule, DatabaseModule, bullRoot, emailQueue],
+  providers: [EmailProcessor],
 })
 export class WorkerModule {}

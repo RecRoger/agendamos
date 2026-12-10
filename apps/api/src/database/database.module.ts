@@ -1,8 +1,13 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import type { Env } from '../config/env.js';
+import { MODEL_DEFINITIONS } from './models.js';
 
+const models = MongooseModule.forFeature(MODEL_DEFINITIONS);
+
+/** Conexión y los 9 modelos, disponibles en toda la app con `@InjectModel(M.X)`. */
+@Global()
 @Module({
   imports: [
     MongooseModule.forRootAsync({
@@ -14,6 +19,8 @@ import type { Env } from '../config/env.js';
         autoIndex: config.get('NODE_ENV', { infer: true }) !== 'production',
       }),
     }),
+    models,
   ],
+  exports: [models],
 })
 export class DatabaseModule {}

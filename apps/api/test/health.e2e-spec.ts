@@ -1,46 +1,31 @@
-import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
-import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import type { Connection } from 'mongoose';
-import request from 'supertest';
-import type { App } from 'supertest/types.js';
+import { createTestApp, type TestApp } from './helpers/test-app.js';
 
 describe('Base de la API (e2e)', () => {
-  let replSet: MongoMemoryReplSet;
-  let app: INestApplication<App>;
+  let t: TestApp;
 
   beforeAll(async () => {
-    // Replica set de un nodo: igual que Atlas, permite transacciones.
-    replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
-    process.env.MONGODB_URI = replSet.getUri('agendamos-test');
-    process.env.REDIS_URL = 'redis://localhost:6379';
-
-    // Import dinámico: la config valida el entorno al importarse.
-    const { AppModule } = await import('../src/app.module.js');
-    const { configureApp } = await import('../src/app.setup.js');
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = moduleRef.createNestApplication();
-    configureApp(app);
-    await app.init();
+    t = await createTestApp();
   }, 120_000);
 
-  afterAll(async () => {
-    await app?.close();
-    await replSet?.stop();
-  });
+  afterAll(() => t?.close());
 
-  it('GET /api/v1/health responde ok con la base arriba', async () => {
-    await request(app.getHttpServer())
+  it('GET /api/v1/health responde ok sin login', async () => {
+    await t
+      .http()
       .get('/api/v1/health')
       .expect(200)
       .expect({ status: 'ok', mongo: 'up' });
   });
 
+  it('una ruta protegida sin token responde 401 con el formato de error', async () => {
+    const res = await t.http().get('/api/v1/me').expect(401);
+    expect(res.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
   it('la base de tests soporta transacciones', async () => {
-    const connection = app.get<Connection>(getConnectionToken());
+    const connection = t.app.get<Connection>(getConnectionToken());
     const items = connection.collection('tx_probe');
 
     await connection.transaction(async (session) => {

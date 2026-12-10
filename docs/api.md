@@ -14,7 +14,7 @@ Una sola API NestJS, REST + JSON, con prefijo `/api/v1`.
 - **IDs**: `ObjectId` como string.
 - **Listas**: `?limit=50&cursor=...` (máx. 100). Respuesta `{ items: [...], nextCursor: string | null }`. El calendario (`/sessions`) no pagina: exige un rango `from`–`to` de hasta 62 días.
 - **PATCH** parcial: solo se cambian los campos enviados.
-- **Validación**: DTOs con `class-validator`; campos desconocidos → `400`.
+- **Validación**: esquemas Zod (`ZodPipe`); campos desconocidos → `400`.
 - **Errores**:
 
 ```json

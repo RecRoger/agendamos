@@ -1,0 +1,15 @@
+<main class="estado">
+  <h1>Agendamos</h1>
+  @switch (health().state) {
+    @case ('loading') {
+      <p>Conectando con la API…</p>
+    }
+    @case ('ok') {
+      <p class="ok">API y base de datos funcionando.</p>
+    }
+    @case ('error') {
+      <p class="error">No se pudo conectar con la API.</p>
+    }
+  }
+</main>
+<router-outlet />

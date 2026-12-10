@@ -1,0 +1,28 @@
+{
+  "name": "agendamos",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run build -w @agendamos/shared && concurrently -n shared,api,worker,web -c gray,blue,magenta,green \"npm run dev -w @agendamos/shared\" \"npm run dev -w @agendamos/api\" \"npm run dev:worker -w @agendamos/api\" \"npm run dev -w @agendamos/web\"",
+    "services:up": "docker compose up -d",
+    "services:down": "docker compose down",
+    "build": "npm run build -w @agendamos/shared && npm run build -w @agendamos/api && npm run build -w @agendamos/web",
+    "lint": "npm run lint -w @agendamos/api && npm run lint -w @agendamos/web",
+    "typecheck": "npm run build -w @agendamos/shared && npm run typecheck -w @agendamos/api && npm run typecheck -w @agendamos/web",
+    "test": "npm run build -w @agendamos/shared && npm run test -w @agendamos/api && npm run test:e2e -w @agendamos/api && npm run test -w @agendamos/web",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,html,scss}\" \"apps/api/test/**/*.ts\" \"packages/*/src/**/*.ts\""
+  },
+  "overrides": {
+    "vite": "^7.3.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.8.1"
+  }
+}

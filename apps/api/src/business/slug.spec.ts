@@ -9,8 +9,8 @@ describe('slugify', () => {
     expect(slugify('  --Arte & Barro--  ')).toBe('arte-barro');
   });
 
-  it('usa "taller" si no queda nada', () => {
-    expect(slugify('¡¡¡')).toBe('taller');
+  it('usa "negocio" si no queda nada', () => {
+    expect(slugify('¡¡¡')).toBe('negocio');
   });
 
   it('agrega un sufijo válido', () => {

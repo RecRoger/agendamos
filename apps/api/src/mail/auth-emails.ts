@@ -26,7 +26,11 @@ export function invitationEmail(p: {
   };
 }
 
-export function passwordResetEmail(p: { to: string; name: string; link: string }): EmailJob {
+export function passwordResetEmail(p: {
+  to: string;
+  name: string;
+  link: string;
+}): EmailJob {
   return {
     to: p.to,
     subject: 'Restablecer tu contraseña de Agendamos',

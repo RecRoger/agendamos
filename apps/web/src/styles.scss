@@ -1,1 +1,297 @@
-/* You can add global styles to this file, and also import other style files */
+// Tema "glassglow" (bosquejo de vistas en Claude Design):
+// fondo claro con brillos de color, tarjetas de vidrio y azul como primario.
+@use '@angular/material' as mat;
+
+// ---- Paleta Agendamos ----
+$bg: #f4f7fc;
+$text: #1b2a41;
+$text-soft: #566377;
+$primary: #3566e0;
+$primary-hover: #2a55c4;
+$ok: #0f6b4c;
+$danger: #a63322;
+
+html {
+  height: 100%;
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$blue-palette,
+        tertiary: mat.$violet-palette,
+      ),
+      typography: (
+        plain-family: 'Inter, system-ui, sans-serif',
+        brand-family: 'Inter, system-ui, sans-serif',
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  // Colores exactos del bosquejo sobre la base de Material 3.
+  @include mat.theme-overrides(
+    (
+      primary: $primary,
+      on-primary: #ffffff,
+      primary-container: rgba(53, 102, 224, 0.12),
+      on-primary-container: $primary,
+      secondary-container: rgba(53, 102, 224, 0.12),
+      on-secondary-container: $primary,
+      surface: $bg,
+      background: $bg,
+      on-surface: $text,
+      on-surface-variant: $text-soft,
+      outline: rgba(27, 42, 65, 0.24),
+      outline-variant: rgba(27, 42, 65, 0.1),
+      error: $danger,
+      surface-container: rgba(255, 255, 255, 0.92),
+      surface-container-low: rgba(255, 255, 255, 0.8),
+      surface-container-high: rgba(255, 255, 255, 0.95),
+    )
+  );
+
+  // ---- Componentes ----
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 999px,
+      filled-container-height: 48px,
+      filled-horizontal-padding: 26px,
+      filled-label-text-weight: 600,
+      filled-label-text-size: 16px,
+      outlined-container-shape: 999px,
+      outlined-container-height: 48px,
+      outlined-label-text-weight: 600,
+      outlined-label-text-size: 16px,
+      text-container-shape: 999px,
+      text-label-text-weight: 600,
+    )
+  );
+
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 14px,
+      outlined-outline-color: rgba(27, 42, 65, 0.16),
+      outlined-hover-outline-color: rgba(27, 42, 65, 0.32),
+      outlined-focus-outline-color: $primary,
+      outlined-focus-outline-width: 2px,
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-shape: 18px,
+      container-color: rgba(255, 255, 255, 0.92),
+    )
+  );
+
+  @include mat.autocomplete-overrides(
+    (
+      container-shape: 14px,
+      background-color: rgba(255, 255, 255, 0.96),
+    )
+  );
+
+  // Variables propias, para usar en los componentes.
+  --ag-text: #{$text};
+  --ag-text-soft: #{$text-soft};
+  --ag-primary: #{$primary};
+  --ag-primary-hover: #{$primary-hover};
+  --ag-ok: #{$ok};
+  --ag-danger: #{$danger};
+  --ag-glass-bg: rgba(255, 255, 255, 0.58);
+  --ag-glass-border: 1px solid rgba(255, 255, 255, 0.9);
+  --ag-glass-shadow:
+    0 10px 36px rgba(60, 90, 150, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --ag-primary-shadow:
+    0 8px 20px rgba(53, 102, 224, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+body {
+  background-color: $bg;
+  color: $text;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+a {
+  color: $primary;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: $primary-hover;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid rgba(53, 102, 224, 0.45);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+// Íconos: Material Symbols Rounded, trazo fino como en el bosquejo.
+.material-symbols-rounded {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+// ---- Vidrio ----
+.glass {
+  background: var(--ag-glass-bg);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: var(--ag-glass-border);
+  box-shadow: var(--ag-glass-shadow);
+}
+
+.glass-card {
+  @extend .glass;
+  border-radius: 28px;
+  padding: 24px;
+
+  @media (min-width: 768px) {
+    padding: 40px;
+  }
+}
+
+// Botón primario con brillo (sobre mat-flat-button).
+.mat-mdc-unelevated-button.mat-primary:not(:disabled),
+.mat-mdc-unelevated-button:not(.mat-accent):not(.mat-warn):not(:disabled) {
+  box-shadow: var(--ag-primary-shadow);
+}
+
+// Botón de vidrio (sobre mat-stroked-button o mat-button).
+.btn-glass.mat-mdc-outlined-button,
+.btn-glass.mat-mdc-button {
+  @extend .glass;
+  --mat-button-text-label-text-color: #{$text};
+  --mat-button-outlined-label-text-color: #{$text};
+  --mat-button-text-horizontal-padding: 24px;
+  height: 48px;
+  border-radius: 999px;
+}
+
+// Menús y listas desplegables de vidrio.
+.mat-mdc-menu-panel,
+.mat-mdc-autocomplete-panel {
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: var(--ag-glass-border);
+  box-shadow: var(--ag-glass-shadow) !important;
+}
+
+// Diálogos de vidrio (panelClass: 'glass-dialog').
+.glass-dialog .mat-mdc-dialog-surface {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: var(--ag-glass-border);
+  box-shadow: var(--ag-glass-shadow);
+  border-radius: 24px;
+}
+
+// Campos: fondo blanco translúcido dentro del contorno.
+.mat-mdc-form-field .mdc-text-field--outlined {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 14px;
+}
+
+// Etiquetas de estado.
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(53, 102, 224, 0.12);
+  color: $primary;
+
+  &.ok {
+    background: rgba(23, 131, 95, 0.12);
+    color: $ok;
+  }
+
+  &.full {
+    background: rgba(214, 76, 56, 0.12);
+    color: $danger;
+  }
+}
+
+// Cuadradito de ícono.
+.icon-tile {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(53, 102, 224, 0.12);
+  color: $primary;
+}
+
+// ---- Utilidades ----
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 20px;
+
+  @media (min-width: 768px) {
+    padding: 24px 56px;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.muted {
+  color: $text-soft;
+}
+
+.form-error {
+  color: $danger;
+  background: rgba(214, 76, 56, 0.1);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 15px;
+  margin: 0 0 4px;
+}

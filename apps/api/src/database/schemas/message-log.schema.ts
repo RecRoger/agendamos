@@ -1,11 +1,22 @@
 import { Schema } from 'mongoose';
-import { type Id, ObjectId, schemaOptions, type Timestamps, withTenant } from './common.js';
+import {
+  type Id,
+  ObjectId,
+  schemaOptions,
+  type Timestamps,
+  withTenant,
+} from './common.js';
 import { TEMPLATE_KINDS, type TemplateKind } from './template.schema.js';
 
 export const MESSAGE_CHANNELS = ['email', 'whatsapp_link'] as const;
 export type MessageChannel = (typeof MESSAGE_CHANNELS)[number];
 
-export const MESSAGE_STATUSES = ['queued', 'sent', 'failed', 'skipped'] as const;
+export const MESSAGE_STATUSES = [
+  'queued',
+  'sent',
+  'failed',
+  'skipped',
+] as const;
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
 
 export interface MessageLog extends Timestamps {

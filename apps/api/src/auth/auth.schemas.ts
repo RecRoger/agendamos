@@ -23,7 +23,7 @@ export const signupSchema = named(
     })
     .strict(),
   'SignupBody',
-  'Crea el taller y su primer dueño/a.',
+  'Crea el negocio y su primer dueño/a.',
 );
 export type SignupBody = z.infer<typeof signupSchema>;
 

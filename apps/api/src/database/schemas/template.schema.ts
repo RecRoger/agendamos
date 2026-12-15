@@ -1,5 +1,10 @@
 import { Schema } from 'mongoose';
-import { type Id, schemaOptions, type Timestamps, withTenant } from './common.js';
+import {
+  type Id,
+  schemaOptions,
+  type Timestamps,
+  withTenant,
+} from './common.js';
 
 export const SYSTEM_TEMPLATE_KINDS = [
   'booking_confirmation',
@@ -44,7 +49,7 @@ export const TemplateSchema = withTenant(
   ),
 );
 
-// Una sola plantilla de cada tipo de sistema por taller.
+// Una sola plantilla de cada tipo de sistema por negocio.
 TemplateSchema.index(
   { businessId: 1, kind: 1 },
   { unique: true, partialFilterExpression: { isSystem: true } },

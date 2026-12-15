@@ -1,5 +1,10 @@
 import { Schema } from 'mongoose';
-import { type Id, schemaOptions, type Timestamps, withTenant } from './common.js';
+import {
+  type Id,
+  schemaOptions,
+  type Timestamps,
+  withTenant,
+} from './common.js';
 
 export interface Activity extends Timestamps {
   _id: Id;

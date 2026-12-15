@@ -62,7 +62,7 @@ export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Listar dueños y tutores del taller' })
+  @ApiOperation({ summary: 'Listar dueños y tutores del negocio' })
   @ApiZodResponse(200, UserListSchema)
   async list(@Auth() ctx: AuthContext): Promise<{ items: UserDto[] }> {
     const users = await this.users.list(ctx);
@@ -105,7 +105,7 @@ export class UsersController {
   @ApiOperation({
     summary: 'Modificar a alguien del equipo',
     description:
-      'Responde `LAST_OWNER` si el taller quedaría sin dueño/a activo.',
+      'Responde `LAST_OWNER` si el negocio quedaría sin dueño/a activo.',
   })
   @ApiIdParam()
   @ApiZodBody(patchSchema)

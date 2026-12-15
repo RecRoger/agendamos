@@ -1,65 +1,69 @@
 import type { Template } from '../database/models.js';
 
-type SeedTemplate = Pick<Template, 'name' | 'kind' | 'channels' | 'subject' | 'body'>;
+type SeedTemplate = Pick<
+  Template,
+  'name' | 'kind' | 'channels' | 'subject' | 'body'
+>;
 
-/** Plantillas de sistema que se crean al dar de alta un taller. Editables, no borrables. */
+/** Plantillas de sistema que se crean al dar de alta un negocio. Editables, no borrables. */
 export const DEFAULT_TEMPLATES: SeedTemplate[] = [
   {
     kind: 'booking_confirmation',
     name: 'Confirmación de reserva',
     channels: ['email', 'whatsapp'],
-    subject: 'Reserva confirmada: {{actividad.nombre}} el {{clase.fecha}}',
+    subject: 'Reserva confirmada: {{actividad.nombre}} el {{sesion.fecha}}',
     body: [
       'Hola {{alumno.nombre}}:',
       '',
-      'Tu lugar en {{actividad.nombre}} está confirmado para el {{clase.fecha}} a las {{clase.hora}}.',
-      'Dirección: {{taller.direccion}}',
+      'Tu lugar en {{actividad.nombre}} está confirmado para el {{sesion.fecha}} a las {{sesion.hora}}.',
+      'Dirección: {{negocio.direccion}}',
       '',
-      'Para cancelar o cambiar de clase: {{link.reserva}}',
+      'Para cancelar o cambiar de sesión: {{link.reserva}}',
       '',
-      '{{taller.nombre}}',
+      '{{negocio.nombre}}',
     ].join('\n'),
   },
   {
     kind: 'booking_cancelled',
     name: 'Reserva cancelada',
     channels: ['email'],
-    subject: 'Cancelaste tu clase de {{actividad.nombre}}',
+    subject: 'Cancelaste tu sesión de {{actividad.nombre}}',
     body: [
       'Hola {{alumno.nombre}}:',
       '',
-      'Cancelamos tu lugar en {{actividad.nombre}} del {{clase.fecha}} a las {{clase.hora}}.',
-      'Si tenés una clase para recuperar, podés elegirla acá: {{link.reserva}}',
+      'Cancelamos tu lugar en {{actividad.nombre}} del {{sesion.fecha}} a las {{sesion.hora}}.',
+      'Si tenés una sesión para recuperar, podés elegirla acá: {{link.reserva}}',
       '',
-      '{{taller.nombre}}',
+      '{{negocio.nombre}}',
     ].join('\n'),
   },
   {
     kind: 'reminder_24h',
     name: 'Recordatorio 24 h antes',
     channels: ['email', 'whatsapp'],
-    subject: 'Mañana: {{actividad.nombre}} a las {{clase.hora}}',
+    subject: 'Mañana: {{actividad.nombre}} a las {{sesion.hora}}',
     body: [
       'Hola {{alumno.nombre}}:',
       '',
-      'Te esperamos mañana {{clase.fecha}} a las {{clase.hora}} en {{actividad.nombre}}.',
+      'Te esperamos mañana {{sesion.fecha}} a las {{sesion.hora}} en {{actividad.nombre}}.',
       'Si no podés venir, avisanos desde acá: {{link.reserva}}',
       '',
-      '{{taller.nombre}}',
+      '{{negocio.nombre}}',
     ].join('\n'),
   },
   {
     kind: 'session_cancelled',
-    name: 'Clase cancelada por el taller',
+    name: 'Sesión cancelada por el negocio',
     channels: ['email', 'whatsapp'],
-    subject: 'Se suspendió la clase de {{actividad.nombre}} del {{clase.fecha}}',
+    subject:
+      'Se suspendió la sesión de {{actividad.nombre}} del {{sesion.fecha}}',
     body: [
       'Hola {{alumno.nombre}}:',
       '',
-      'Tuvimos que suspender {{actividad.nombre}} del {{clase.fecha}} a las {{clase.hora}}. Disculpá las molestias.',
+      'Tuvimos que suspender {{actividad.nombre}} del {{sesion.fecha}} a las {{sesion.hora}}. Disculpá las molestias.',
       'Podés elegir otra fecha para recuperarla: {{link.reserva}}',
       '',
-      '{{taller.nombre}}',
+      '{{negocio.nombre}}',
     ].join('\n'),
   },
 ];

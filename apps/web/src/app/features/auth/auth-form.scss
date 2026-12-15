@@ -1,0 +1,107 @@
+.auth-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 56px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+
+  @media (min-width: 768px) {
+    padding: 56px 56px 48px;
+  }
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &.wide {
+    flex: 1 1 420px;
+    max-width: 520px;
+  }
+
+  h1 {
+    font-size: 26px;
+    margin-bottom: 6px;
+
+    @media (min-width: 768px) {
+      font-size: 30px;
+    }
+  }
+}
+
+.submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.submit mat-spinner {
+  margin: 0 auto;
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  margin: 0;
+  background: rgba(27, 42, 65, 0.1);
+}
+
+.alt {
+  text-align: center;
+  font-size: 15px;
+}
+
+// ---- Columna de beneficios (crear negocio) ----
+.perks {
+  flex: 1 1 360px;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+
+  h2 {
+    font-size: 40px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .perk-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 14px;
+    color: var(--ag-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .perk-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+}

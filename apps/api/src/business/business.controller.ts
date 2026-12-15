@@ -72,7 +72,7 @@ const patchSchema = named(
 );
 type PatchBody = z.infer<typeof patchSchema>;
 
-@ApiTags('Taller')
+@ApiTags('Negocio')
 @ApiBearerAuth()
 @ApiErrors(401, 403)
 @Controller('business')
@@ -83,11 +83,11 @@ export class BusinessController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Datos del taller (dueño/a)' })
+  @ApiOperation({ summary: 'Datos del negocio (dueño/a)' })
   @ApiZodResponse(200, BusinessSchema)
   async get(@Auth() ctx: AuthContext): Promise<BusinessDto> {
     const business = await this.businesses.findById(ctx.businessId).lean();
-    if (!business) throw notFound('Taller');
+    if (!business) throw notFound('Negocio');
     return toBusinessDto(business);
   }
 
@@ -97,7 +97,7 @@ export class BusinessController {
    */
   @Patch()
   @ApiOperation({
-    summary: 'Modificar el taller (dueño/a)',
+    summary: 'Modificar el negocio (dueño/a)',
     description:
       'Cambiar `timezone` no mueve sesiones ya creadas: están guardadas en UTC.',
   })
@@ -119,11 +119,11 @@ export class BusinessController {
           },
         )
         .lean();
-      if (!business) throw notFound('Taller');
+      if (!business) throw notFound('Negocio');
       return toBusinessDto(business);
     } catch (err) {
       if (isDuplicateKey(err, 'slug')) {
-        throw new AppError('SLUG_TAKEN', 'Ese link ya lo usa otro taller');
+        throw new AppError('SLUG_TAKEN', 'Ese link ya lo usa otro negocio');
       }
       throw err;
     }

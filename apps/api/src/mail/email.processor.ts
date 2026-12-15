@@ -15,13 +15,20 @@ export class EmailProcessor extends WorkerHost {
 
   constructor(config: ConfigService<Env, true>) {
     super();
-    this.transport = nodemailer.createTransport(config.get('SMTP_URL', { infer: true }));
+    this.transport = nodemailer.createTransport(
+      config.get('SMTP_URL', { infer: true }),
+    );
     this.from = config.get('MAIL_FROM', { infer: true });
   }
 
   async process(job: Job<EmailJob>): Promise<{ messageId: string }> {
     const { to, subject, text } = job.data;
-    const info = await this.transport.sendMail({ from: this.from, to, subject, text });
+    const info = await this.transport.sendMail({
+      from: this.from,
+      to,
+      subject,
+      text,
+    });
     this.logger.log(`Email ${job.id} enviado (${subject})`);
     return { messageId: info.messageId };
   }

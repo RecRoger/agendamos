@@ -1,5 +1,11 @@
 import { Schema } from 'mongoose';
-import { E164, type Id, schemaOptions, type Timestamps, withTenant } from './common.js';
+import {
+  E164,
+  type Id,
+  schemaOptions,
+  type Timestamps,
+  withTenant,
+} from './common.js';
 
 export const CONSENT_SOURCES = ['public_booking', 'staff'] as const;
 export type ConsentSource = (typeof CONSENT_SOURCES)[number];
@@ -14,8 +20,17 @@ export interface Contact extends Timestamps {
   /** Etiquetas de grupo, ej. "Martes 18 h". */
   groups: string[];
   consent: {
-    dataProcessing: { acceptedAt: Date; textVersion: string; source: ConsentSource };
-    messages?: { accepted: boolean; at: Date; textVersion: string; source: ConsentSource };
+    dataProcessing: {
+      acceptedAt: Date;
+      textVersion: string;
+      source: ConsentSource;
+    };
+    messages?: {
+      accepted: boolean;
+      at: Date;
+      textVersion: string;
+      source: ConsentSource;
+    };
   };
   notes?: string;
   /** Datos distintos recibidos por el link público, a aceptar o descartar. */
@@ -31,7 +46,12 @@ const requiredUnlessAnonymized = function (this: Contact) {
 export const ContactSchema = withTenant(
   new Schema<Contact>(
     {
-      name: { type: String, required: requiredUnlessAnonymized, trim: true, maxlength: 120 },
+      name: {
+        type: String,
+        required: requiredUnlessAnonymized,
+        trim: true,
+        maxlength: 120,
+      },
       email: {
         type: String,
         required: requiredUnlessAnonymized,
@@ -62,7 +82,11 @@ export const ContactSchema = withTenant(
       notes: { type: String, maxlength: 2000 },
       pendingUpdate: {
         type: new Schema(
-          { name: String, phone: String, receivedAt: { type: Date, required: true } },
+          {
+            name: String,
+            phone: String,
+            receivedAt: { type: Date, required: true },
+          },
           { _id: false },
         ),
         required: false,

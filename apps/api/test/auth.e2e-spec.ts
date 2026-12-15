@@ -6,7 +6,7 @@ import {
 
 const PASSWORD = 'barro-y-torno-2027';
 
-describe('Taller, equipo y autenticación (e2e)', () => {
+describe('Negocio, equipo y autenticación (e2e)', () => {
   let t: TestApp;
 
   beforeAll(async () => {
@@ -38,7 +38,7 @@ describe('Taller, equipo y autenticación (e2e)', () => {
   }
 
   describe('signup', () => {
-    it('crea taller, dueño/a y sesión', async () => {
+    it('crea negocio, dueño/a y sesión', async () => {
       const res = await signup('Taller Cerámica Ñandú', 'Ana@Ceramica.test');
       expect(res.body.accessToken).toEqual(expect.any(String));
       expect(res.body.user).toMatchObject({
@@ -248,7 +248,7 @@ describe('Taller, equipo y autenticación (e2e)', () => {
       await login('beto@ceramica.test').expect(200);
     });
 
-    it('el tutor no puede gestionar el equipo ni el taller', async () => {
+    it('el tutor no puede gestionar el equipo ni el negocio', async () => {
       const tutorToken = (await login('beto@ceramica.test')).body.accessToken;
       const res = await t
         .http()
@@ -277,7 +277,7 @@ describe('Taller, equipo y autenticación (e2e)', () => {
       await login('beto@ceramica.test').expect(401);
     });
 
-    it('no deja al taller sin dueño activo', async () => {
+    it('no deja al negocio sin dueño activo', async () => {
       const me = await t
         .http()
         .get('/api/v1/me')
@@ -311,8 +311,8 @@ describe('Taller, equipo y autenticación (e2e)', () => {
     });
   });
 
-  describe('aislamiento entre talleres', () => {
-    it('un dueño no ve ni modifica usuarios de otro taller', async () => {
+  describe('aislamiento entre negocios', () => {
+    it('un dueño no ve ni modifica usuarios de otro negocio', async () => {
       const a = (await login('ana@ceramica.test')).body.accessToken;
       const b = (await login('otra@ceramica.test')).body.accessToken;
 
@@ -340,7 +340,7 @@ describe('Taller, equipo y autenticación (e2e)', () => {
     });
   });
 
-  describe('ajustes del taller', () => {
+  describe('ajustes del negocio', () => {
     it('actualiza reglas parciales sin pisar las demás', async () => {
       const token = (await login('ana@ceramica.test')).body.accessToken;
       const res = await t
@@ -361,7 +361,7 @@ describe('Taller, equipo y autenticación (e2e)', () => {
       });
     });
 
-    it('rechaza un slug que ya usa otro taller', async () => {
+    it('rechaza un slug que ya usa otro negocio', async () => {
       const token = (await login('otra@ceramica.test')).body.accessToken;
       const res = await t
         .http()

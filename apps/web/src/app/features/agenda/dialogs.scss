@@ -1,0 +1,87 @@
+// Diálogos de la agenda (sobre el vidrio de .glass-dialog).
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lead {
+  margin: 0;
+  font-size: 15px;
+}
+
+.note {
+  margin: 0;
+  font-size: 14px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+
+  mat-form-field {
+    flex: 1 1 160px;
+  }
+}
+
+.ends {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.warn {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(53, 102, 224, 0.1);
+  color: var(--ag-text);
+  font-size: 14px;
+
+  mat-icon {
+    flex: none;
+    color: var(--ag-primary);
+  }
+}
+
+.end-box {
+  margin-top: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+
+  p {
+    margin: 0 0 12px;
+    font-size: 14px;
+  }
+}
+
+.end-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 12px;
+
+  mat-form-field {
+    flex: 1 1 180px;
+  }
+}
+
+.danger {
+  --mat-button-text-label-text-color: var(--ag-danger);
+}
+
+mat-dialog-actions {
+  gap: 8px;
+  padding: 12px 24px 20px;
+}

@@ -28,7 +28,7 @@ import { burnPasswordCheck, hashPassword, verifyPassword } from './password.js';
 const RESET_TTL_MS = 60 * 60 * 1000;
 const TRIAL_DAYS = 30;
 
-// Las búsquedas por email o por token no conocen el taller todavía:
+// Las búsquedas por email o por token no conocen el negocio todavía:
 // son las únicas que usan `skipTenant` en este módulo.
 const SYSTEM = { skipTenant: true } as const;
 
@@ -43,7 +43,7 @@ export class AuthService {
     private readonly config: ConfigService<Env, true>,
   ) {}
 
-  /** Crea taller + dueño/a + plantillas de sistema en una transacción. */
+  /** Crea negocio + dueño/a + plantillas de sistema en una transacción. */
   async signup(body: SignupBody): Promise<{ user: User; business: Business }> {
     if (await this.users.exists({ email: body.email }).setOptions(SYSTEM)) {
       throw emailTaken();
@@ -95,7 +95,7 @@ export class AuthService {
       if (isDuplicateKey(err, 'slug')) {
         throw new AppError(
           'SLUG_TAKEN',
-          'Probá de nuevo: otro taller tomó ese nombre recién',
+          'Probá de nuevo: otro negocio tomó ese nombre recién',
         );
       }
       throw err;

@@ -1,0 +1,379 @@
+<section class="page my-page">
+  <header class="head">
+    <div>
+      <h1>Mi página</h1>
+      <p class="muted lead">
+        Lo que ven tus alumnos cuando abren tu link de reservas.
+      </p>
+    </div>
+    @if (!loading() && !loadError()) {
+      <div class="head-actions">
+        <a
+          mat-button
+          class="btn-glass"
+          [href]="publicUrl()"
+          target="_blank"
+          rel="noopener"
+        >
+          <mat-icon>public</mat-icon> Ver página
+        </a>
+        <button
+          mat-flat-button
+          type="submit"
+          form="page-form"
+          [disabled]="saving() || busy()"
+        >
+          {{ saving() ? 'Publicando…' : 'Publicar cambios' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="state"><mat-spinner diameter="32" /></div>
+  } @else if (loadError()) {
+    <div class="glass card state">
+      <p role="alert">{{ loadError() }}</p>
+      <button mat-button class="btn-glass" (click)="load()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="columns">
+      <form
+        id="page-form"
+        class="main"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+      >
+        <!-- Identidad -->
+        <section class="glass card">
+          <h2>Identidad</h2>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre del negocio</mat-label>
+            <input
+              matInput
+              formControlName="name"
+              maxlength="120"
+              autocomplete="off"
+            />
+            <mat-hint>Es el título de tu página.</mat-hint>
+            @if (form.controls.name.hasError('server')) {
+              <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+            } @else {
+              <mat-error>Escribí el nombre (al menos 2 letras)</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Subtítulo</mat-label>
+            <input
+              matInput
+              formControlName="subtitle"
+              maxlength="90"
+              autocomplete="off"
+              placeholder="Ej.: Cerámica, torno y modelado en Buenos Aires"
+            />
+            <mat-hint>{{ counts().subtitle }} de 90 caracteres</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Bio</mat-label>
+            <textarea
+              matInput
+              formControlName="bio"
+              rows="5"
+              maxlength="500"
+              placeholder="Contá qué hacen, cómo trabajan y a quién está dirigido"
+            ></textarea>
+            <mat-hint>{{ counts().bio }} de 500 caracteres</mat-hint>
+          </mat-form-field>
+        </section>
+
+        <!-- Imágenes de marca -->
+        <section class="glass card">
+          <h2>Imágenes de marca</h2>
+          <div class="logo-row">
+            <div class="slot logo-slot" [class.filled]="logo()">
+              @if (uploading().logo) {
+                <mat-spinner diameter="28" />
+              } @else if (logo(); as img) {
+                <img [src]="img.url" alt="Logo actual" />
+              } @else {
+                <span>Logo</span>
+              }
+            </div>
+            <div class="logo-info">
+              <span class="field-label">Logo</span>
+              <p class="muted hint">
+                Cuadrado, de al menos 400 px. Se muestra junto al nombre.
+              </p>
+              <div class="row-btns">
+                <label class="btn-file">
+                  <mat-icon aria-hidden="true">upload</mat-icon>
+                  {{ logo() ? 'Cambiar logo' : 'Subir logo' }}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    (change)="pickSingle('logo', $event)"
+                  />
+                </label>
+                @if (logo()) {
+                  <button
+                    mat-button
+                    type="button"
+                    class="btn-glass small"
+                    (click)="removeSingle('logo')"
+                  >
+                    Quitar
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-block">
+            <span class="field-label">Imagen de portada</span>
+            <div class="slot hero-slot" [class.filled]="hero()">
+              @if (uploading().hero) {
+                <mat-spinner diameter="28" />
+              } @else if (hero(); as img) {
+                <img [src]="img.url" alt="Portada actual" />
+              } @else {
+                <span>Imagen de portada · horizontal, mínimo 1600 px</span>
+              }
+            </div>
+            <div class="row-btns">
+              <label class="btn-file">
+                <mat-icon aria-hidden="true">upload</mat-icon>
+                {{ hero() ? 'Cambiar imagen' : 'Subir imagen' }}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  (change)="pickSingle('hero', $event)"
+                />
+              </label>
+              @if (hero()) {
+                <button
+                  mat-button
+                  type="button"
+                  class="btn-glass small"
+                  (click)="removeSingle('hero')"
+                >
+                  Quitar
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Formas de contacto -->
+        <section class="glass card" formGroupName="contact">
+          <div>
+            <h2>Formas de contacto</h2>
+            <p class="muted sub">Solo se muestran los que completes.</p>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Instagram (opcional)</mat-label>
+            <input
+              matInput
+              formControlName="instagram"
+              autocomplete="off"
+              placeholder="@tu_negocio o https://instagram.com/tu_negocio"
+            />
+            <mat-error>{{
+              form.controls.contact.controls.instagram.getError('server')
+            }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>WhatsApp (opcional)</mat-label>
+            <input
+              matInput
+              formControlName="whatsapp"
+              autocomplete="off"
+              inputmode="tel"
+              placeholder="+54 9 11 0000-0000"
+            />
+            <mat-hint>Un número con código de país, o un link wa.me</mat-hint>
+            <mat-error>{{
+              form.controls.contact.controls.whatsapp.getError('server')
+            }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email (opcional)</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="email"
+              autocomplete="off"
+              placeholder="hola@tunegocio.com"
+            />
+            <mat-error>Revisá el email</mat-error>
+          </mat-form-field>
+        </section>
+
+        <!-- Imágenes varias -->
+        <section class="glass card">
+          <div>
+            <h2>Imágenes varias</h2>
+            <p class="muted sub">
+              Arrastrá para cambiar el orden. Se recomienda entre 4 y 8 imágenes
+              (hasta {{ galleryMax }}).
+            </p>
+          </div>
+          <div>
+            <span class="field-label" id="layout-label">Mostrar como</span>
+            <div class="pills" role="group" aria-labelledby="layout-label">
+              @for (l of layouts; track l.value) {
+                <button
+                  type="button"
+                  class="pill"
+                  [class.on]="layout() === l.value"
+                  [attr.aria-pressed]="layout() === l.value"
+                  (click)="setLayout(l.value)"
+                >
+                  {{ l.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <ul
+            class="gallery"
+            cdkDropList
+            cdkDropListOrientation="mixed"
+            (cdkDropListDropped)="drop($event)"
+            aria-label="Fotos de la galería"
+          >
+            @for (img of gallery(); track img.id; let i = $index) {
+              <li class="thumb" cdkDrag [cdkDragData]="img">
+                <img [src]="img.url" [alt]="'Imagen ' + (i + 1)" />
+                <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+                <div class="thumb-btns">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [attr.aria-label]="'Mover imagen ' + (i + 1) + ' antes'"
+                    [disabled]="i === 0"
+                    (click)="move(i, -1)"
+                  >
+                    <mat-icon aria-hidden="true">chevron_left</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [attr.aria-label]="'Mover imagen ' + (i + 1) + ' después'"
+                    [disabled]="i === gallery().length - 1"
+                    (click)="move(i, 1)"
+                  >
+                    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [attr.aria-label]="'Quitar imagen ' + (i + 1)"
+                    (click)="removeFromGallery(img.id)"
+                  >
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                </div>
+              </li>
+            }
+            @for (n of uploadSlots(); track n) {
+              <li class="thumb loading">
+                <mat-spinner diameter="28" />
+              </li>
+            }
+            @if (gallery().length + uploading().gallery < galleryMax) {
+              <li class="thumb add">
+                <label class="add-btn">
+                  <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
+                  Agregar imágenes
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    (change)="pickGallery($event)"
+                  />
+                </label>
+              </li>
+            }
+          </ul>
+        </section>
+
+        @if (error(); as msg) {
+          <p class="form-error" role="alert">{{ msg }}</p>
+        }
+
+        <div class="mobile-actions">
+          <button mat-flat-button type="submit" [disabled]="saving() || busy()">
+            {{ saving() ? 'Publicando…' : 'Publicar cambios' }}
+          </button>
+        </div>
+      </form>
+
+      <!-- Vista previa -->
+      <aside class="aside">
+        <section class="glass card preview" aria-label="Vista previa">
+          <span class="muted preview-title">Vista previa de tu página</span>
+          <div class="mini">
+            <div class="mini-hero">
+              @if (hero(); as img) {
+                <img [src]="img.url" alt="" />
+              } @else {
+                <span>Portada</span>
+              }
+            </div>
+            <div class="mini-body">
+              <div class="mini-logo">
+                @if (logo(); as img) {
+                  <img [src]="img.url" alt="" />
+                } @else {
+                  <span>Logo</span>
+                }
+              </div>
+              <h3>{{ preview().name }}</h3>
+              <p class="muted mini-sub">{{ preview().subtitle }}</p>
+              @if (preview().bio) {
+                <p class="mini-bio">{{ preview().bio }}</p>
+              }
+              <div class="chips">
+                @if (preview().instagram) {
+                  <span class="chip"
+                    ><mat-icon aria-hidden="true">photo_camera</mat-icon>
+                    Instagram</span
+                  >
+                }
+                @if (preview().whatsapp) {
+                  <span class="chip"
+                    ><mat-icon aria-hidden="true">chat_bubble</mat-icon>
+                    WhatsApp</span
+                  >
+                }
+                @if (preview().email) {
+                  <span class="chip"
+                    ><mat-icon aria-hidden="true">mail</mat-icon> Email</span
+                  >
+                }
+              </div>
+              <p class="muted mini-line">{{ galleryLine() }}</p>
+            </div>
+          </div>
+          @if (pending()) {
+            <p class="pending">
+              <mat-icon aria-hidden="true">info</mat-icon> Tenés cambios sin
+              publicar.
+            </p>
+          }
+          <a
+            mat-button
+            class="btn-glass"
+            [href]="publicUrl()"
+            target="_blank"
+            rel="noopener"
+            >Ver página completa</a
+          >
+        </section>
+      </aside>
+    </div>
+  }
+</section>

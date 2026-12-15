@@ -73,15 +73,15 @@ export class AuthController {
   @Post('signup')
   @Throttle(STRICT)
   @ApiOperation({
-    summary: 'Crear un taller con su dueño/a',
+    summary: 'Crear un negocio con su dueño/a',
     description:
-      'Crea taller, dueño/a y plantillas de sistema en una transacción. Inicia sesión.',
+      'Crea negocio, dueño/a y plantillas de sistema en una transacción. Inicia sesión.',
   })
   @ApiZodBody(signupSchema)
   @ApiZodResponse(
     201,
     AuthResponseSchema,
-    'Taller creado; setea la cookie `refresh_token`',
+    'Negocio creado; setea la cookie `refresh_token`',
   )
   @ApiErrors(400, 409, 429)
   async signup(
@@ -229,7 +229,7 @@ export class MeController {
   constructor(private readonly auth: AuthService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Usuario actual y su taller' })
+  @ApiOperation({ summary: 'Usuario actual y su negocio' })
   @ApiZodResponse(200, MeResponseSchema)
   @ApiErrors(401)
   async me(@Auth() ctx: AuthContext): Promise<MeResponse> {

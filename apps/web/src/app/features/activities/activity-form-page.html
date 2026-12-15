@@ -1,0 +1,318 @@
+<section class="page activity-form">
+  <header>
+    <a routerLink="/app/actividades" class="back">
+      <mat-icon aria-hidden="true">chevron_left</mat-icon> Volver a actividades
+    </a>
+    <h1>{{ isEdit() ? 'Editar actividad' : 'Nueva actividad' }}</h1>
+  </header>
+
+  @if (loading()) {
+    <div class="state"><mat-spinner diameter="32" /></div>
+  } @else if (loadError()) {
+    <div class="glass card state">
+      <p role="alert">{{ loadError() }}</p>
+      <a mat-button class="btn-glass" routerLink="/app/actividades"
+        >Volver a actividades</a
+      >
+    </div>
+  } @else {
+    <form class="columns" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="main">
+        <!-- Datos -->
+        <section class="glass card">
+          <h2>Datos</h2>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de la actividad</mat-label>
+            <input
+              matInput
+              formControlName="name"
+              placeholder="Ej.: Torno inicial"
+              autocomplete="off"
+              maxlength="120"
+            />
+            @if (form.controls.name.hasError('server')) {
+              <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+            } @else {
+              <mat-error>Escribí el nombre (al menos 2 letras)</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Descripción (opcional)</mat-label>
+            <textarea
+              matInput
+              formControlName="description"
+              rows="3"
+              maxlength="2000"
+              placeholder="Qué se hace y a quién va dirigida"
+            ></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ tutorWord() | titlecase }} (opcional)</mat-label>
+            <mat-select formControlName="tutorId">
+              <mat-option [value]="null">Sin {{ tutorWord() }}</mat-option>
+              @for (u of team(); track u.id) {
+                <mat-option [value]="u.id">
+                  {{ u.name }}
+                  @if (u.status === 'invited') {
+                    <span class="muted">(invitación pendiente)</span>
+                  }
+                </mat-option>
+              }
+            </mat-select>
+            @if (form.controls.tutorId.hasError('server')) {
+              <mat-error>{{
+                form.controls.tutorId.getError('server')
+              }}</mat-error>
+            }
+          </mat-form-field>
+        </section>
+
+        <!-- Cupo y duración -->
+        <section class="glass card">
+          <h2>Cupo y duración</h2>
+          <div>
+            <span class="field-label">Límite de participantes por sesión</span>
+            <div class="stepper">
+              <button
+                type="button"
+                class="step-btn"
+                aria-label="Menos participantes"
+                [disabled]="capacity() <= 1"
+                (click)="stepCapacity(-1)"
+              >
+                <mat-icon>remove</mat-icon>
+              </button>
+              <span class="step-value" aria-live="polite">{{
+                capacity()
+              }}</span>
+              <button
+                type="button"
+                class="step-btn"
+                aria-label="Más participantes"
+                (click)="stepCapacity(1)"
+              >
+                <mat-icon>add</mat-icon>
+              </button>
+              <span class="muted">como máximo</span>
+            </div>
+          </div>
+          <div>
+            <span class="field-label" id="dur-label"
+              >Duración de cada sesión</span
+            >
+            <div class="pills" role="group" aria-labelledby="dur-label">
+              @for (d of durations(); track d) {
+                <button
+                  type="button"
+                  class="pill"
+                  [class.on]="duration() === d"
+                  [attr.aria-pressed]="duration() === d"
+                  (click)="duration.set(d)"
+                >
+                  {{ pillLabel(d) }}
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Horarios -->
+        <section class="glass card">
+          <div>
+            <h2>Horarios</h2>
+            <p class="muted sub">Los días y horas en que ocurre.</p>
+          </div>
+          @if (slots().length) {
+            <ul class="slots">
+              @for (r of slots(); track r.key; let i = $index) {
+                <li class="slot">
+                  <mat-form-field appearance="outline" class="day-field">
+                    <mat-label>Día</mat-label>
+                    <mat-select
+                      [value]="r.weekday"
+                      (selectionChange)="setDay(r.key, $event.value)"
+                    >
+                      @for (d of dayOptions; track d.value) {
+                        <mat-option [value]="d.value">{{ d.name }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="time-field">
+                    <mat-label>Hora de inicio</mat-label>
+                    <input
+                      matInput
+                      type="time"
+                      step="900"
+                      [value]="r.startTime"
+                      (change)="setTime(r.key, $any($event.target).value)"
+                    />
+                  </mat-form-field>
+                  <span class="until muted"
+                    >hasta las {{ until(r.startTime) }}</span
+                  >
+                  <button
+                    type="button"
+                    class="step-btn"
+                    [attr.aria-label]="'Quitar horario ' + (i + 1)"
+                    (click)="removeSlot(r.key)"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted empty">
+              Sin horarios fijos: la actividad queda para sesiones sueltas que
+              creás desde la agenda.
+            </p>
+          }
+          @if (removedTimes().length) {
+            <p class="warn">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <span
+                >Las próximas sesiones de las {{ removedTimes().join(', ') }} se
+                quitan al guardar: se borran, o se cancelan con crédito si
+                tienen reservas.</span
+              >
+            </p>
+          }
+          <div>
+            <button
+              type="button"
+              mat-button
+              class="btn-glass"
+              (click)="addSlot()"
+            >
+              <mat-icon>add</mat-icon> Agregar horario
+            </button>
+          </div>
+        </section>
+
+        <!-- Repetición -->
+        @if (slots().length) {
+          <section class="glass card">
+            <div>
+              <h2>Repetición</h2>
+              <p class="muted sub">
+                Las sesiones se generan solas en la agenda.
+              </p>
+            </div>
+            @if (mixed()) {
+              <p class="warn">
+                <mat-icon aria-hidden="true">info</mat-icon>
+                <span
+                  >Los horarios tenían distinta frecuencia, fin o
+                  {{ tutorWord() }}. Al guardar quedan todos como dice este
+                  formulario.</span
+                >
+              </p>
+            }
+            <div>
+              <span class="field-label" id="freq-label">Frecuencia</span>
+              <div class="pills" role="group" aria-labelledby="freq-label">
+                @for (f of frequencies; track f.value) {
+                  <button
+                    type="button"
+                    class="pill"
+                    [class.on]="interval() === f.value"
+                    [attr.aria-pressed]="interval() === f.value"
+                    (click)="interval.set(f.value)"
+                  >
+                    {{ f.label }}
+                  </button>
+                }
+              </div>
+            </div>
+            <div>
+              <span class="field-label" id="end-label">Termina</span>
+              <div class="pills" role="group" aria-labelledby="end-label">
+                @for (m of endModes; track m.value) {
+                  <button
+                    type="button"
+                    class="pill"
+                    [class.on]="endMode() === m.value"
+                    [attr.aria-pressed]="endMode() === m.value"
+                    (click)="setEndMode(m.value)"
+                  >
+                    {{ m.label }}
+                  </button>
+                }
+              </div>
+            </div>
+            @if (endMode() === 'date') {
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Fecha de fin</mat-label>
+                <input matInput type="date" formControlName="endsOn" />
+                @if (form.controls.endsOn.hasError('server')) {
+                  <mat-error>{{
+                    form.controls.endsOn.getError('server')
+                  }}</mat-error>
+                }
+              </mat-form-field>
+            }
+          </section>
+        }
+      </div>
+
+      <aside class="aside">
+        <section class="glass card" aria-label="Resumen">
+          <h2>{{ summary().name }}</h2>
+          <ul class="summary">
+            <li>
+              <mat-icon aria-hidden="true">person</mat-icon
+              >{{ summary().tutor }}
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">group</mat-icon
+              >{{ summary().capacity }}
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">schedule</mat-icon
+              >{{ summary().slots }}
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">repeat</mat-icon
+              >{{ summary().repeat }}
+            </li>
+            @if (summary().people; as people) {
+              <li>
+                <mat-icon aria-hidden="true">how_to_reg</mat-icon>{{ people }}
+              </li>
+            }
+          </ul>
+        </section>
+        @if (error()) {
+          <p class="form-error" role="alert">{{ error() }}</p>
+        }
+        <div class="actions">
+          <a mat-button class="btn-glass" routerLink="/app/actividades"
+            >Cancelar</a
+          >
+          <button mat-flat-button type="submit" [disabled]="saving()">
+            @if (saving()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              {{ isEdit() ? 'Guardar' : 'Crear actividad' }}
+            }
+          </button>
+        </div>
+        @if (isEdit()) {
+          <div>
+            <button
+              type="button"
+              mat-button
+              class="archive"
+              [disabled]="saving()"
+              (click)="archive()"
+            >
+              <mat-icon>inventory_2</mat-icon> Archivar actividad
+            </button>
+          </div>
+        }
+      </aside>
+    </form>
+  }
+</section>

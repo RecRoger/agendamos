@@ -1,0 +1,221 @@
+$desktop: 1024px;
+
+:host {
+  display: block;
+  position: relative;
+  min-height: 100dvh;
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 24px;
+  min-height: 100dvh;
+  padding: 0 0 96px; // espacio para la barra inferior
+
+  @media (min-width: $desktop) {
+    padding: 24px;
+  }
+}
+
+// ---- Barra lateral (escritorio) ----
+.sidebar {
+  display: none;
+
+  @media (min-width: $desktop) {
+    position: sticky;
+    top: 24px;
+    height: calc(100dvh - 48px);
+    width: 264px;
+    flex: none;
+    border-radius: 24px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+}
+
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ag-text);
+
+  &:hover:not(.soon) {
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ag-text);
+  }
+
+  &.active {
+    background: rgba(53, 102, 224, 0.12);
+    color: var(--ag-primary);
+    font-weight: 700;
+  }
+
+  &.soon {
+    color: var(--ag-text-soft);
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.soon-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(27, 42, 65, 0.08);
+}
+
+.booking-box {
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(53, 102, 224, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.booking-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.booking-text {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.booking-btn {
+  width: 100%;
+  height: 44px !important;
+  font-size: 15px !important;
+}
+
+// ---- Columna principal ----
+.main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 0;
+
+  @media (min-width: $desktop) {
+    padding: 0;
+    justify-content: flex-end;
+  }
+}
+
+.mobile-brand {
+  display: inline-flex;
+
+  @media (min-width: $desktop) {
+    display: none;
+  }
+}
+
+.business {
+  display: none;
+
+  @media (min-width: $desktop) {
+    display: block;
+    margin-right: auto;
+    font-weight: 600;
+    color: var(--ag-text-soft);
+  }
+}
+
+.avatar {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ag-primary);
+  cursor: pointer;
+
+  @media (min-width: $desktop) {
+    margin-left: 0;
+  }
+}
+
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  flex: 1;
+}
+
+// ---- Barra inferior (celular) ----
+.bottom-nav {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  padding: 6px;
+  border-radius: 24px;
+
+  @media (min-width: $desktop) {
+    display: none;
+  }
+}
+
+.bottom-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ag-text-soft);
+
+  &.active {
+    color: var(--ag-primary);
+    font-weight: 700;
+  }
+
+  &.soon {
+    opacity: 0.45;
+  }
+}

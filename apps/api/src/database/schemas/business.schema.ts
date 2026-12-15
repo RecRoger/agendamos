@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
 import { isValidTimezone } from '../../common/zod.pipe.js';
-import { type Id, schemaOptions, type Timestamps } from './common.js';
+import { type Id, ObjectId, schemaOptions, type Timestamps } from './common.js';
 
 export interface Vocabulary {
   activity: string;
@@ -16,6 +16,28 @@ export interface BusinessRules {
   bookingCloseHoursBefore: number;
 }
 
+export const GALLERY_LAYOUTS = ['collage', 'carousel'] as const;
+export type GalleryLayout = (typeof GALLERY_LAYOUTS)[number];
+export const GALLERY_MAX = 12;
+
+/** Contenido de la página pública (docs/modelo-datos.md). */
+export interface BusinessPage {
+  subtitle?: string;
+  bio?: string;
+  logoId?: Id;
+  heroId?: Id;
+  gallery: Id[];
+  galleryLayout: GalleryLayout;
+}
+
+export interface BusinessContact {
+  email?: string;
+  phone?: string;
+  address?: string;
+  instagram?: string;
+  whatsapp?: string;
+}
+
 export interface Business extends Timestamps {
   _id: Id;
   name: string;
@@ -23,12 +45,13 @@ export interface Business extends Timestamps {
   timezone: string;
   vocabulary: Vocabulary;
   rules: BusinessRules;
-  contact: { email?: string; phone?: string; address?: string };
+  contact: BusinessContact;
+  page?: BusinessPage;
   currency: string;
   plan: { code: string; trialEndsAt?: Date };
 }
 
-// Sin businessId ni plugin de taller: es la raíz de cada taller.
+// Sin businessId ni plugin de negocio: es la raíz de cada negocio.
 export const BusinessSchema = new Schema<Business>(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -42,13 +65,16 @@ export const BusinessSchema = new Schema<Business>(
     timezone: {
       type: String,
       required: true,
-      validate: { validator: isValidTimezone, message: 'Zona horaria inválida' },
+      validate: {
+        validator: isValidTimezone,
+        message: 'Zona horaria inválida',
+      },
     },
     vocabulary: {
-      activity: { type: String, default: 'clase' },
+      activity: { type: String, default: 'actividad' },
       tutor: { type: String, default: 'profe' },
       student: { type: String, default: 'alumno' },
-      session: { type: String, default: 'clase' },
+      session: { type: String, default: 'sesión' },
     },
     rules: {
       cancelHoursBefore: { type: Number, default: 24, min: 0 },
@@ -60,6 +86,27 @@ export const BusinessSchema = new Schema<Business>(
       email: { type: String, lowercase: true, trim: true },
       phone: String,
       address: String,
+      instagram: { type: String, maxlength: 200 },
+      whatsapp: { type: String, maxlength: 200 },
+    },
+    page: {
+      subtitle: { type: String, trim: true, maxlength: 90 },
+      bio: { type: String, trim: true, maxlength: 500 },
+      logoId: { type: ObjectId, ref: 'Image' },
+      heroId: { type: ObjectId, ref: 'Image' },
+      gallery: {
+        type: [{ type: ObjectId, ref: 'Image' }],
+        default: [],
+        validate: {
+          validator: (v: unknown[]) => v.length <= GALLERY_MAX,
+          message: `Hasta ${GALLERY_MAX} fotos`,
+        },
+      },
+      galleryLayout: {
+        type: String,
+        enum: GALLERY_LAYOUTS,
+        default: 'collage',
+      },
     },
     currency: { type: String, default: 'ARS', match: /^[A-Z]{3}$/ },
     plan: {

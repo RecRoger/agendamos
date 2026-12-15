@@ -70,7 +70,7 @@ const ERROR_DESCRIPTIONS: Record<number, string> = {
   400: 'VALIDATION_ERROR: datos inválidos',
   401: 'UNAUTHENTICATED / INVALID_CREDENTIALS',
   403: 'FORBIDDEN: rol sin permiso',
-  404: 'NOT_FOUND / INVALID_TOKEN (también si es de otro taller)',
+  404: 'NOT_FOUND / INVALID_TOKEN (también si es de otro negocio)',
   409: 'Conflicto de negocio (ver `error.code`)',
   429: 'RATE_LIMITED',
   503: 'DB_UNAVAILABLE: sin conexión a la base',

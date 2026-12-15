@@ -10,7 +10,7 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 50)
     .replace(/-+$/g, '');
-  return slug || 'taller';
+  return slug || 'negocio';
 }
 
 /** Variante para cuando el slug ya existe: "taller-ceramica-x7k2". */

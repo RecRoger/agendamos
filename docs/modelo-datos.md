@@ -1,6 +1,6 @@
 # Modelo de datos — Agendamos
 
-Estado: **aprobado** (2026-12-10). MongoDB + Mongoose, con replica set (Atlas).
+Estado: **aprobado** (2026-12-10). Cambios de 2026-12-14 (series, publicación, responsable opcional) aprobados el mismo día. MongoDB + Mongoose, con replica set (Atlas).
 
 ## Decisiones tomadas
 
@@ -15,6 +15,15 @@ Estado: **aprobado** (2026-12-10). MongoDB + Mongoose, con replica set (Atlas).
 | Clases sueltas | Sesiones sin `scheduleId`; no generan grupos |
 | Datos al reservar | Nombre, email y teléfono obligatorios |
 | Pagos | Estado propio en cada reserva, independiente de la fecha y la asistencia; se puede cobrar después de la clase |
+| Series (2026-12-14) | Una serie puede tener varios días (`weekdays`) y repetirse cada 1, 2 o 4 semanas (`intervalWeeks`). "Después de N sesiones" se guarda como `endsOn` calculado al crear |
+| Abrir a reserva (2026-12-14) | Campo `published` en series y sesiones, `true` por defecto. Las no publicadas no se ven ni se reservan desde el link público |
+| Responsable (2026-12-14) | `tutorId` opcional en series y sesiones; se elige del equipo. Sin responsable, solo la ven los dueños |
+| Actividad al crear sesión (2026-12-14) | Se elige una existente o se crea al vuelo desde Nueva sesión con la duración y el cupo del formulario |
+| Horarios de una actividad (2026-12-14) | La vista Actividades edita horarios (día + hora), frecuencia, fin y responsable en un solo formulario. Se guardan como series: una activa por hora distinta, todas con los mismos valores y con la duración y el cupo de la actividad. Sin cambios en las colecciones |
+| Personas de una actividad (2026-12-14) | Las personas distintas con alguna reserva confirmada en sus próximas sesiones (no hay grupos fijos por actividad) |
+| Página del negocio (2026-12-14) | Los textos y enlaces de la página pública van en `businesses.page` y `businesses.contact`. Guardar es publicar: no hay borrador |
+| Fotos (2026-12-14) | Colección aparte `images` con el binario ya procesado (WebP, sin metadatos). El negocio guarda solo los ids. Una foto no se edita: reemplazarla crea otra |
+| Equipo en la página (2026-12-14) | La página pública lista a las personas activas del negocio (dueños y tutores), solo nombre. No hay datos de equipo propios de la página |
 
 ## Convenciones
 
@@ -34,6 +43,7 @@ businesses 1─┬─< users (owner | tutor)
              ├─< contacts
              ├─< bookings  >── sessions, contacts
              ├─< templates
+             ├─< images (fotos de la página)
              └─< messageLogs >── contacts, bookings?, templates?
 ```
 
@@ -46,16 +56,37 @@ businesses 1─┬─< users (owner | tutor)
 | name | string | |
 | slug | string | Único global. Base del link público: `/t/{slug}` |
 | timezone | string | IANA, ej. `America/Argentina/Buenos_Aires` |
-| vocabulary | object | Palabras del rubro: `{ activity: "clase", tutor: "profe", student: "alumno", session: "clase" }` |
+| vocabulary | object | Palabras del rubro: `{ activity: "actividad", tutor: "profe", student: "alumno", session: "sesión" }` (un taller de cerámica puede cambiar `session` a "clase") |
 | rules.cancelHoursBefore | number | Horas mínimas de aviso para cancelar con derecho a recuperar. Default 24 |
 | rules.recoveryDays | number | Días de vigencia del crédito de recuperación. Default 30 |
 | rules.weeksAhead | number | Semanas de sesiones generadas a futuro. Default 8 |
 | rules.bookingCloseHoursBefore | number | Hasta cuántas horas antes se puede reservar. Default 0 |
-| contact | object | `{ email, phone, address }` del taller, para plantillas |
+| contact | object | `{ email, phone, address, instagram, whatsapp }` del taller, para plantillas y la página pública. `instagram` y `whatsapp` son URLs (`https://instagram.com/…`, `https://wa.me/…`) |
+| page.subtitle | string? | Hasta 90 caracteres. Debajo del nombre en la página pública |
+| page.bio | string? | "Sobre nosotros", hasta 500 caracteres |
+| page.logoId / page.heroId | ObjectId? | → `images`. Logo cuadrado e imagen de portada |
+| page.gallery | ObjectId[] | → `images`, en el orden en que se muestran. Hasta 12 |
+| page.galleryLayout | `"collage" \| "carousel"` | Default `collage` |
 | currency | string | ISO 4217, ej. `ARS` |
 | plan | object | `{ code: "trial" \| "free" \| ..., trialEndsAt? }`. Sin lógica de cobro en el MVP |
 
 Índices: `{ slug: 1 }` único.
+
+## images (nueva)
+
+Fotos de la página pública del negocio. Se procesan al subirlas y no se modifican después.
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| businessId | ObjectId | |
+| kind | `"logo" \| "hero" \| "gallery"` | Define el tamaño al procesar y dónde se puede usar |
+| contentType | string | Siempre `image/webp` |
+| data | Buffer | El archivo ya procesado. Logo: hasta 512 × 512; portada: hasta 2000 px de ancho; galería: hasta 1600 px del lado mayor. Calidad 80, sin EXIF (se rota según la orientación y se quitan los metadatos, GPS incluido) |
+| width / height / bytes | number | Del archivo procesado |
+
+Índices: `{ businessId: 1, kind: 1 }`.
+
+Limpieza: al guardar la página se borran las fotos que dejaron de usarse y las subidas hace más de 24 h que nunca se usaron.
 
 ## users
 
@@ -101,19 +132,22 @@ La regla de una clase semanal. No se reserva sobre ella sino sobre sus sesiones.
 | --- | --- | --- |
 | businessId | ObjectId | |
 | activityId | ObjectId | |
-| tutorId | ObjectId | users |
-| weekday | 0–6 | 0 = domingo, en hora del taller |
+| tutorId | ObjectId? | users. Opcional: sin responsable solo la ven los dueños |
+| weekdays | number[] | 0–6 (0 = domingo), en hora del negocio. Al menos uno, sin repetidos |
+| intervalWeeks | 1 \| 2 \| 4 | Cada cuántas semanas se repite. Default 1 |
 | startTime | string | `"18:00"`, hora del taller |
 | durationMin | number | Copiado de la actividad, editable |
 | capacity | number | Copiado de la actividad, editable |
 | startsOn | string | `"2027-03-02"`, fecha local de la primera sesión |
-| endsOn | string? | Fecha local de la última; vacío = sin fin |
+| endsOn | string? | Fecha local de la última; vacío = sin fin. Si al crear se pide "después de N sesiones", se calcula la fecha de la N-ésima y se guarda acá |
+| published | boolean | Default `true`. Se copia a las sesiones que genera; cambiarlo actualiza las sesiones futuras de la serie |
+| note | string? | Nota para quienes reservan (máx. 500). Se copia a las sesiones que genera; cambiarla actualiza las futuras no editadas a mano |
 | generatedUntil | Date | Hasta dónde ya se generaron sesiones (UTC) |
 | active | boolean | |
 
 Índices: `{ businessId: 1, active: 1 }`.
 
-**Generación.** Un job diario (BullMQ repeatable) busca schedules activos con `generatedUntil < hoy + weeksAhead` y crea las sesiones que faltan, calculando `startAt` en UTC con la zona del taller (respeta horario de verano donde exista). Es idempotente gracias al índice único `{ scheduleId, startAt }` en `sessions`. También se dispara al crear el schedule.
+**Generación.** Un job diario (BullMQ repeatable) busca schedules activos con `generatedUntil < hoy + weeksAhead` y crea las sesiones que faltan, calculando `startAt` en UTC con la zona del taller (respeta horario de verano donde exista). Con `intervalWeeks > 1`, las semanas se cuentan desde la semana (lunes a domingo) de `startsOn`: se generan la semana 0, la `intervalWeeks`, la `2 × intervalWeeks`, etc. Es idempotente gracias al índice único `{ scheduleId, startAt }` en `sessions`. También se dispara al crear el schedule.
 
 **Editar la regla** (hora, tutor, cupo): se aplica a las sesiones futuras de ese schedule que no fueron editadas a mano (`isException: false`). Si el nuevo cupo es menor que los lugares ya ocupados de alguna sesión, se rechaza el cambio. **Terminar la serie** = poner `endsOn` y cancelar las sesiones posteriores (con aviso y crédito, ver bookings).
 
@@ -128,12 +162,14 @@ Cada ocurrencia concreta en el calendario, sea de un schedule o una clase suelta
 | businessId | ObjectId | |
 | activityId | ObjectId | |
 | scheduleId | ObjectId? | Vacío = clase suelta |
-| tutorId | ObjectId | |
+| occurrenceDate | string? | Solo en series: fecha local que le dio la regla. Evita regenerar una fecha cuya sesión se movió o canceló |
+| tutorId | ObjectId? | Opcional |
 | startAt / endAt | Date | UTC |
 | capacity | number | |
 | bookedCount | number | Reservas confirmadas. Nunca supera `capacity` |
 | status | `"scheduled" \| "cancelled"` | |
 | isException | boolean | `true` si se editó a mano; la regla ya no la pisa |
+| published | boolean | Default `true`. Abrir o cerrar a reserva no la marca como excepción |
 | note | string? | Aviso visible para alumnos, ej. "traer delantal" |
 
 Índices:
@@ -226,7 +262,7 @@ El pago es **independiente** de la reserva, de la fecha de la clase y de la asis
 
 ### Reservar (una transacción)
 
-1. `sessions.updateOne({ _id, businessId, status: "scheduled", startAt > ahora + bookingCloseHoursBefore, $expr: bookedCount < capacity }, { $inc: { bookedCount: 1 } })`. Si `matchedCount = 0` → sin cupo o cerrada.
+1. `sessions.updateOne({ _id, businessId, status: "scheduled", published: true, startAt > ahora + bookingCloseHoursBefore, $expr: bookedCount < capacity }, { $inc: { bookedCount: 1 } })`. Si `matchedCount = 0` → sin cupo o cerrada.
 2. Validar nombre, email y teléfono (los tres obligatorios). Buscar o crear el contacto por `{ businessId, email }` (sin pisar datos si viene del link público) y registrar consentimiento.
 3. Insertar la reserva (o reactivar la cancelada) con un token nuevo.
 4. Commit. Después, encolar email de confirmación y el recordatorio de 24 h.
@@ -264,8 +300,8 @@ Se cancela la sesión y todas sus reservas confirmadas con `cancelledBy: "sessio
 Índices: `{ businessId: 1, kind: 1 }` único parcial (`kind ≠ "custom"`); `{ businessId: 1, active: 1 }`.
 
 Variables (lista cerrada, se validan al guardar):
-`{{alumno.nombre}}`, `{{taller.nombre}}`, `{{taller.direccion}}`, `{{actividad.nombre}}`, `{{clase.fecha}}`, `{{clase.hora}}`, `{{tutor.nombre}}`, `{{pago.saldo}}` (`amountDue - amountPaid`, para recordar deudas), `{{link.reserva}}` (link con token), `{{link.taller}}` (reserva pública).
-Las fechas se formatean en la zona horaria y con el vocabulario del taller.
+`{{alumno.nombre}}`, `{{negocio.nombre}}`, `{{negocio.direccion}}`, `{{actividad.nombre}}`, `{{sesion.fecha}}`, `{{sesion.hora}}`, `{{tutor.nombre}}`, `{{pago.saldo}}` (`amountDue - amountPaid`, para recordar deudas), `{{link.reserva}}` (link con token), `{{link.negocio}}` (reserva pública).
+Las fechas se formatean en la zona horaria y con el vocabulario del negocio.
 
 ## messageLogs
 

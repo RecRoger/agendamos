@@ -110,7 +110,7 @@ export class UsersService {
     ) {
       throw new AppError(
         'LAST_OWNER',
-        'El taller necesita al menos un dueño/a activo',
+        'El negocio necesita al menos un dueño/a activo',
       );
     }
 

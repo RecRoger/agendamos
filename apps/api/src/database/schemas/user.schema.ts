@@ -1,6 +1,11 @@
 import { Schema } from 'mongoose';
 import { USER_ROLES, type UserRole } from '@agendamos/shared';
-import { type Id, schemaOptions, type Timestamps, withTenant } from './common.js';
+import {
+  type Id,
+  schemaOptions,
+  type Timestamps,
+  withTenant,
+} from './common.js';
 
 export const USER_STATUSES = ['invited', 'active', 'disabled'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
@@ -41,14 +46,20 @@ export const UserSchema = withTenant(
   ),
 );
 
-// Un usuario pertenece a un solo taller en el MVP: email único global.
+// Un usuario pertenece a un solo negocio en el MVP: email único global.
 UserSchema.index({ email: 1 }, { unique: true });
 UserSchema.index({ businessId: 1, role: 1 });
 UserSchema.index(
   { inviteTokenHash: 1 },
-  { unique: true, partialFilterExpression: { inviteTokenHash: { $type: 'string' } } },
+  {
+    unique: true,
+    partialFilterExpression: { inviteTokenHash: { $type: 'string' } },
+  },
 );
 UserSchema.index(
   { resetTokenHash: 1 },
-  { unique: true, partialFilterExpression: { resetTokenHash: { $type: 'string' } } },
+  {
+    unique: true,
+    partialFilterExpression: { resetTokenHash: { $type: 'string' } },
+  },
 );

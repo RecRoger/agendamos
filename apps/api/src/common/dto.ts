@@ -27,7 +27,9 @@ export function toBusinessDto(b: Business): BusinessDto {
     currency: b.currency,
     plan: {
       code: b.plan.code,
-      ...(b.plan.trialEndsAt ? { trialEndsAt: b.plan.trialEndsAt.toISOString() } : {}),
+      ...(b.plan.trialEndsAt
+        ? { trialEndsAt: b.plan.trialEndsAt.toISOString() }
+        : {}),
     },
   };
 }

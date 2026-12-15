@@ -15,6 +15,7 @@ const CODE_BY_STATUS: Record<number, string> = {
   401: 'UNAUTHENTICATED',
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
+  413: 'FILE_TOO_LARGE',
   429: 'RATE_LIMITED',
 };
 
@@ -41,11 +42,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
         error: {
           code: CODE_BY_STATUS[status] ?? 'INTERNAL',
           message:
-            typeof message === 'string'
-              ? message
-              : Array.isArray(message)
-                ? message.join(', ')
-                : exception.message,
+            status === 413
+              ? 'El archivo es demasiado grande (máximo 10 MB)'
+              : typeof message === 'string'
+                ? message
+                : Array.isArray(message)
+                  ? message.join(', ')
+                  : exception.message,
         },
       } satisfies ApiError);
       return;

@@ -1,0 +1,168 @@
+@use '../agenda/agenda-shared';
+@use '../agenda/agenda-form';
+
+.activity-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  @media (min-width: 1024px) {
+    padding: 24px 0;
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.main {
+  flex: 3 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.aside {
+  flex: 2 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.empty {
+  margin: 0;
+}
+
+// ---- Horarios ----
+.slots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  padding: 14px 14px 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.6);
+
+  .step-btn {
+    margin-bottom: 20px;
+  }
+}
+
+.day-field {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.time-field {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.until {
+  flex: 1 1 100px;
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+
+.warn {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(53, 102, 224, 0.1);
+  font-size: 14px;
+
+  mat-icon {
+    flex: none;
+    color: var(--ag-primary);
+  }
+}
+
+// ---- Resumen ----
+.summary {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  mat-icon {
+    flex: none;
+    color: var(--ag-primary);
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+
+  > * {
+    flex: 1 1 auto;
+  }
+}
+
+.archive {
+  --mat-button-text-label-text-color: var(--ag-danger);
+}

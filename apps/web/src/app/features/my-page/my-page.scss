@@ -1,0 +1,484 @@
+@use '../agenda/agenda-shared';
+@use '../agenda/agenda-form';
+
+.my-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  @media (min-width: 1024px) {
+    padding: 24px 0;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lead {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  // En el celular, publicar va al pie del formulario.
+  button {
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.main {
+  flex: 3 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.aside {
+  flex: 2 1 300px;
+  min-width: 0;
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+// ---- Fotos ----
+.slot {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  background: rgba(53, 102, 224, 0.08);
+  border: 1px dashed rgba(27, 42, 65, 0.28);
+  color: var(--ag-text-soft);
+  font-size: 13px;
+  font-weight: 500;
+
+  &.filled {
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.9);
+    background: #fff;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.logo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo-slot {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
+
+  img {
+    object-fit: contain;
+  }
+}
+
+.logo-info {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .field-label {
+    margin: 0;
+  }
+}
+
+.hero-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .field-label {
+    margin: 0;
+  }
+}
+
+.hero-slot {
+  width: 100%;
+  height: 180px;
+  border-radius: 20px;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.row-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.small {
+  min-height: 44px;
+}
+
+// Botón que abre el selector de archivos (input oculto pero accesible).
+.btn-file,
+.add-btn {
+  position: relative;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  &:focus-within {
+    outline: 3px solid rgba(53, 102, 224, 0.45);
+    outline-offset: 2px;
+  }
+}
+
+.btn-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--ag-glass-bg);
+  border: var(--ag-glass-border);
+  box-shadow: var(--ag-glass-shadow);
+  font-size: 15px;
+  font-weight: 600;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// ---- Galería ----
+.gallery {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.thumb {
+  position: relative;
+  height: 120px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  cursor: grab;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  &.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(53, 102, 224, 0.08);
+    cursor: default;
+  }
+
+  &.add {
+    background: transparent;
+    cursor: default;
+  }
+}
+
+.num {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-btns {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ag-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:disabled {
+    display: none;
+  }
+}
+
+.add-btn {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  border: 1px dashed rgba(27, 42, 65, 0.35);
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.cdk-drag-preview {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(27, 42, 65, 0.25);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating,
+.gallery.cdk-drop-list-dragging .thumb:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--ag-danger);
+  font-weight: 600;
+}
+
+.mobile-actions {
+  display: flex;
+  @media (min-width: 768px) {
+    display: none;
+  }
+
+  button {
+    flex: 1;
+    height: 52px;
+  }
+}
+
+// ---- Vista previa ----
+.preview {
+  gap: 12px;
+  padding: 16px;
+}
+
+.preview-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mini {
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.mini-hero {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(53, 102, 224, 0.08);
+  color: var(--ag-text-soft);
+  font-size: 13px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.mini-body {
+  padding: 0 16px 16px;
+
+  h3 {
+    margin: 12px 0 2px;
+    font-size: 20px;
+  }
+}
+
+.mini-logo {
+  margin-top: -28px;
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(27, 42, 65, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ag-text-soft);
+  font-size: 13px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.mini-sub {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.mini-bio {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(53, 102, 224, 0.1);
+  color: var(--ag-primary);
+  font-size: 13px;
+  font-weight: 600;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.mini-line {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.pending {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ag-text-soft);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}

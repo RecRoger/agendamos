@@ -1,0 +1,88 @@
+<section class="page hero">
+  <div class="hero-text">
+    <span class="pill glass">Para negocios que dan sesiones con cupo</span>
+    <h1>Tu agenda de sesiones, en un solo lugar</h1>
+    <p class="lead">
+      Agendamos te ayuda a organizar sesiones, cupos y avisos sin planillas ni
+      mensajes sueltos. Tus alumnos reservan desde el celular.
+    </p>
+    <div class="cta">
+      @if (auth.isLoggedIn()) {
+        <a mat-flat-button routerLink="/app">Ir a mi panel</a>
+      } @else {
+        <a mat-flat-button routerLink="/registro">Crear mi negocio</a>
+      }
+      <a mat-button class="btn-glass" routerLink="/" fragment="como"
+        >Ver cómo funciona</a
+      >
+    </div>
+  </div>
+
+  <div class="hero-card glass" aria-label="Ejemplo de agenda">
+    <div class="card-head">
+      <span class="card-title">Diciembre 2026</span>
+      <span class="muted">Lunes 14</span>
+    </div>
+    @for (c of sample; track c.name) {
+      <div class="class-row">
+        <div>
+          <div class="when">{{ c.when }}</div>
+          <div class="name">{{ c.name }}</div>
+        </div>
+        @if (c.free > 0) {
+          <span class="badge ok">Quedan {{ c.free }}</span>
+        } @else {
+          <span class="badge full">Completo</span>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section id="como" class="page section">
+  <h2>Cómo funciona</h2>
+  <p class="section-lead muted">Tres pasos y tu negocio ya recibe reservas.</p>
+  <ol class="steps">
+    @for (s of steps; track s.title; let i = $index) {
+      <li class="step glass">
+        <span class="icon-tile"
+          ><mat-icon aria-hidden="true">{{ s.icon }}</mat-icon></span
+        >
+        <span class="step-num muted">Paso {{ i + 1 }}</span>
+        <h3>{{ s.title }}</h3>
+        <p class="muted">{{ s.text }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<section id="para-quien" class="page section">
+  <div class="who glass">
+    <h2>Pensado para cualquier rubro</h2>
+    <p class="muted">
+      Si tu negocio da sesiones con cupo y horarios, Agendamos se adapta a tu
+      rubro: vos elegís cómo se llaman tus actividades y qué reglas de
+      cancelación tienen.
+    </p>
+    <ul class="trades">
+      @for (t of trades; track t) {
+        <li>{{ t }}</li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="page section">
+  <div class="banner">
+    <div>
+      <h2>Probalo con tu negocio</h2>
+      <p>Es una versión de prueba y podés empezar hoy.</p>
+    </div>
+    <a class="banner-btn" routerLink="/registro">Crear mi negocio</a>
+  </div>
+</section>
+
+<footer class="page footer muted">
+  <span>Agendamos · versión de prueba</span>
+  <span>Hecho para negocios con agenda</span>
+</footer>

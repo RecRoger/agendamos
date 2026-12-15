@@ -33,7 +33,9 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     result.data.NODE_ENV === 'production' &&
     result.data.JWT_ACCESS_SECRET === result.data.JWT_REFRESH_SECRET
   ) {
-    throw new Error('JWT_ACCESS_SECRET y JWT_REFRESH_SECRET deben ser distintos');
+    throw new Error(
+      'JWT_ACCESS_SECRET y JWT_REFRESH_SECRET deben ser distintos',
+    );
   }
   return result.data;
 }

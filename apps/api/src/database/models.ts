@@ -2,6 +2,7 @@ import type { ModelDefinition } from '@nestjs/mongoose';
 import { ActivitySchema } from './schemas/activity.schema.js';
 import { BookingSchema } from './schemas/booking.schema.js';
 import { BusinessSchema } from './schemas/business.schema.js';
+import { ImageSchema } from './schemas/image.schema.js';
 import { ContactSchema } from './schemas/contact.schema.js';
 import { MessageLogSchema } from './schemas/message-log.schema.js';
 import { ScheduleSchema } from './schemas/schedule.schema.js';
@@ -20,6 +21,7 @@ export const M = {
   Booking: 'Booking',
   Template: 'Template',
   MessageLog: 'MessageLog',
+  Image: 'Image',
 } as const;
 
 export const MODEL_DEFINITIONS: ModelDefinition[] = [
@@ -32,12 +34,14 @@ export const MODEL_DEFINITIONS: ModelDefinition[] = [
   { name: M.Booking, schema: BookingSchema, collection: 'bookings' },
   { name: M.Template, schema: TemplateSchema, collection: 'templates' },
   { name: M.MessageLog, schema: MessageLogSchema, collection: 'messageLogs' },
+  { name: M.Image, schema: ImageSchema, collection: 'images' },
 ];
 
 export type { Activity } from './schemas/activity.schema.js';
 export type { Booking } from './schemas/booking.schema.js';
 export type { Business } from './schemas/business.schema.js';
 export type { Contact } from './schemas/contact.schema.js';
+export type { Image } from './schemas/image.schema.js';
 export type { MessageLog } from './schemas/message-log.schema.js';
 export type { ScheduleRule } from './schemas/schedule.schema.js';
 export type { ClassSession } from './schemas/session.schema.js';

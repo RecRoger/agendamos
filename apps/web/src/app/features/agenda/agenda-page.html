@@ -1,0 +1,203 @@
+<section class="page agenda">
+  <header class="head">
+    <div>
+      <h1>Agenda</h1>
+      <p class="muted">{{ businessName() }} · todas las sesiones</p>
+    </div>
+    @if (isOwner()) {
+      <a mat-flat-button routerLink="nueva" class="new-btn">
+        <mat-icon>add</mat-icon> Nueva sesión
+      </a>
+    }
+  </header>
+
+  <div class="columns">
+    <section class="glass card calendar" aria-label="Calendario">
+      <div class="cal-head">
+        <h2>{{ monthTitle() }}</h2>
+        <div class="cal-nav">
+          @if (sessions.isLoading()) {
+            <mat-spinner diameter="20" aria-label="Cargando sesiones" />
+          }
+          <button type="button" class="today-btn" (click)="goToday()">
+            Hoy
+          </button>
+          <button
+            type="button"
+            class="round-btn"
+            aria-label="Mes anterior"
+            (click)="moveMonth(-1)"
+          >
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="round-btn"
+            aria-label="Mes siguiente"
+            (click)="moveMonth(1)"
+          >
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid weekdays" aria-hidden="true">
+        @for (w of weekdays; track $index) {
+          <span>{{ w }}</span>
+        }
+      </div>
+      <div class="grid days">
+        @for (c of cells(); track $index) {
+          @if (c) {
+            <button
+              type="button"
+              class="day"
+              [class.today]="c.isToday"
+              [class.selected]="c.isSelected"
+              [attr.aria-label]="c.aria"
+              [attr.aria-pressed]="c.isSelected"
+              (click)="pick(c.date)"
+            >
+              <span class="num">{{ c.label }}</span>
+              @if (c.count) {
+                <span class="count"
+                  >{{ c.count }}
+                  {{ c.count === 1 ? 'sesión' : 'sesiones' }}</span
+                >
+                <span class="dot" aria-hidden="true"></span>
+              }
+            </button>
+          } @else {
+            <div aria-hidden="true"></div>
+          }
+        }
+      </div>
+      @if (sessions.error()) {
+        <p class="form-error" role="alert">
+          No se pudieron cargar las sesiones.
+          <button type="button" class="link-btn" (click)="sessions.reload()">
+            Reintentar
+          </button>
+        </p>
+      }
+    </section>
+
+    <section
+      class="glass card day-list"
+      aria-label="Sesiones del día"
+      aria-live="polite"
+    >
+      <div>
+        <h2>Sesiones del día</h2>
+        <p class="muted">{{ dayHeading() }} · {{ dayCount() }}</p>
+      </div>
+
+      @for (card of dayCards(); track card.session.id) {
+        <article
+          class="session"
+          [class.cancelled]="card.session.status === 'cancelled'"
+        >
+          <div class="info">
+            <span class="time">{{ card.time }}</span>
+            <span class="name">{{ card.session.activity.name }}</span>
+            <span class="meta muted">
+              @if (card.tutor) {
+                {{ card.tutor }} ·
+              }
+              {{ card.places }}
+              @if (card.session.scheduleId) {
+                ·
+                <mat-icon class="repeat" aria-label="Se repite"
+                  >repeat</mat-icon
+                >
+              }
+            </span>
+            @if (card.session.note) {
+              <span class="note muted">“{{ card.session.note }}”</span>
+            }
+          </div>
+          <div class="side">
+            <span
+              class="badge"
+              [class.ok]="card.badge.kind === 'ok'"
+              [class.full]="card.badge.kind === 'full'"
+              [class.off]="card.badge.kind === 'off'"
+              >{{ card.badge.text }}</span
+            >
+            @if (card.editable) {
+              <button
+                type="button"
+                class="round-btn small"
+                [matMenuTriggerFor]="menu"
+                [attr.aria-label]="'Opciones de ' + card.session.activity.name"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu" xPosition="before">
+                <button mat-menu-item (click)="editSession(card)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Editar esta sesión</span>
+                </button>
+                @if (card.session.published) {
+                  <button
+                    mat-menu-item
+                    (click)="setPublished(card, false, false)"
+                  >
+                    <mat-icon>lock</mat-icon>
+                    <span>Cerrar esta sesión a reservas</span>
+                  </button>
+                } @else {
+                  <button
+                    mat-menu-item
+                    (click)="setPublished(card, true, false)"
+                  >
+                    <mat-icon>lock_open</mat-icon>
+                    <span>Abrir esta sesión a reservas</span>
+                  </button>
+                }
+                <button mat-menu-item (click)="cancelSession(card)">
+                  <mat-icon class="danger-icon">event_busy</mat-icon>
+                  <span>Cancelar esta sesión</span>
+                </button>
+                @if (card.session.scheduleId) {
+                  <mat-divider />
+                  <button mat-menu-item (click)="editSchedule(card)">
+                    <mat-icon>repeat</mat-icon>
+                    <span>Editar o terminar la serie</span>
+                  </button>
+                  <button
+                    mat-menu-item
+                    (click)="setPublished(card, false, true)"
+                  >
+                    <mat-icon>lock</mat-icon>
+                    <span>Cerrar toda la serie a reservas</span>
+                  </button>
+                  <button
+                    mat-menu-item
+                    (click)="setPublished(card, true, true)"
+                  >
+                    <mat-icon>lock_open</mat-icon>
+                    <span>Abrir toda la serie a reservas</span>
+                  </button>
+                }
+              </mat-menu>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">
+          Este día no hay sesiones.
+          @if (isOwner()) {
+            Podés crear una con el botón Nueva sesión.
+          }
+        </p>
+      }
+    </section>
+  </div>
+
+  @if (isOwner()) {
+    <a mat-fab routerLink="nueva" class="fab" aria-label="Nueva sesión">
+      <mat-icon>add</mat-icon>
+    </a>
+  }
+</section>

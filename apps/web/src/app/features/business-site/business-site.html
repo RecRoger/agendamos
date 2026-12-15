@@ -1,0 +1,203 @@
+<app-glow-background />
+
+<div class="site">
+  @if (loading()) {
+    <div class="state"><mat-spinner diameter="32" /></div>
+  } @else if (notFound()) {
+    <div class="glass card state">
+      <mat-icon class="state-icon" aria-hidden="true">travel_explore</mat-icon>
+      <h1>No encontramos esta página</h1>
+      <p class="muted">Revisá el link que te pasaron.</p>
+      <a mat-button class="btn-glass" routerLink="/">Ir a Agendamos</a>
+    </div>
+  } @else if (error()) {
+    <div class="glass card state">
+      <p role="alert">{{ error() }}</p>
+      <button mat-button class="btn-glass" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (business(); as b) {
+    <header class="bar">
+      <div class="brand">
+        @if (b.page.logo; as logo) {
+          <img class="bar-logo" [src]="logo.url" alt="" />
+        }
+        <span class="bar-name">{{ b.name }}</span>
+      </div>
+      <nav aria-label="Principal" class="links">
+        @if (b.page.bio || contacts().length) {
+          <button type="button" (click)="goTo('sobre')">Sobre nosotros</button>
+        }
+        @if (showTeam()) {
+          <button type="button" (click)="goTo('equipo')">Equipo</button>
+        }
+        <button type="button" (click)="goTo('actividades')">Actividades</button>
+      </nav>
+      <button mat-flat-button class="bar-cta" (click)="goTo('actividades')">
+        Reservar
+      </button>
+    </header>
+
+    <main>
+      <!-- Portada -->
+      <section class="hero" [class.no-image]="!b.page.hero">
+        @if (b.page.hero; as hero) {
+          <img class="hero-img" [src]="hero.url" alt="" />
+        }
+        <div class="glass hero-card">
+          @if (b.page.logo; as logo) {
+            <img
+              class="hero-logo"
+              [src]="logo.url"
+              [alt]="'Logo de ' + b.name"
+            />
+          }
+          <h1>{{ b.name }}</h1>
+          @if (b.page.subtitle) {
+            <p class="hero-sub">{{ b.page.subtitle }}</p>
+          }
+          <div>
+            <button mat-flat-button (click)="goTo('actividades')">
+              Reservar una sesión
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sobre nosotros -->
+      @if (b.page.bio || contacts().length) {
+        <section id="sobre" class="block about">
+          @if (b.page.bio) {
+            <div class="about-text">
+              <h2>Sobre nosotros</h2>
+              <p class="bio">{{ b.page.bio }}</p>
+            </div>
+          }
+          @if (contacts().length) {
+            <div class="about-contact">
+              <h3>Seguinos y escribinos</h3>
+              <div class="contact-btns">
+                @for (c of contacts(); track c.label) {
+                  <a
+                    mat-button
+                    class="btn-glass"
+                    [href]="c.href"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <mat-icon>{{ c.icon }}</mat-icon> {{ c.label }}
+                  </a>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Galería -->
+      @if (b.page.gallery.length) {
+        <section class="block" aria-labelledby="galeria-title">
+          <div class="block-head">
+            <h2 id="galeria-title">Galería</h2>
+            @if (b.page.galleryLayout === 'carousel') {
+              <div class="carousel-btns">
+                <button
+                  type="button"
+                  class="round glass"
+                  aria-label="Fotos anteriores"
+                  (click)="slide(-1)"
+                >
+                  <mat-icon aria-hidden="true">chevron_left</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  class="round glass"
+                  aria-label="Fotos siguientes"
+                  (click)="slide(1)"
+                >
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+          @if (b.page.galleryLayout === 'carousel') {
+            <ul class="carousel" #track tabindex="0" aria-label="Fotos">
+              @for (img of b.page.gallery; track img.id; let i = $index) {
+                <li>
+                  <img
+                    [src]="img.url"
+                    [alt]="'Foto ' + (i + 1) + ' de ' + b.name"
+                    loading="lazy"
+                    [width]="img.width"
+                    [height]="img.height"
+                  />
+                </li>
+              }
+            </ul>
+          } @else {
+            <ul class="collage" [attr.data-count]="b.page.gallery.length">
+              @for (img of b.page.gallery; track img.id; let i = $index) {
+                <li>
+                  <img
+                    [src]="img.url"
+                    [alt]="'Foto ' + (i + 1) + ' de ' + b.name"
+                    loading="lazy"
+                  />
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      <!-- Equipo -->
+      @if (showTeam()) {
+        <section id="equipo" class="block">
+          <h2>Nuestro equipo</h2>
+          <ul class="team">
+            @for (m of b.team; track $index) {
+              <li class="glass member">
+                <span class="avatar" aria-hidden="true">{{
+                  initial(m.name)
+                }}</span>
+                <span class="member-name">{{ m.name }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Actividades -->
+      <section id="actividades" class="block">
+        <h2>Actividades y horarios</h2>
+        @if (activities().length) {
+          <p class="muted lead">Elegí una actividad y reservá tu lugar.</p>
+          <ul class="acts">
+            @for (a of activities(); track a.id) {
+              <li class="glass act">
+                <h3>{{ a.name }}</h3>
+                @if (a.description) {
+                  <p class="muted act-desc">{{ a.description }}</p>
+                }
+                @for (t of a.times; track $index) {
+                  <p class="act-time">
+                    <mat-icon aria-hidden="true">schedule</mat-icon> {{ t }}
+                  </p>
+                } @empty {
+                  <p class="muted act-time">Horarios a confirmar</p>
+                }
+                <p class="muted act-cap">{{ a.capacity }}</p>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted lead">Pronto vas a ver acá las actividades.</p>
+        }
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>{{ b.name }}</span>
+      <a routerLink="/">Reservas con Agendamos</a>
+    </footer>
+  }
+</div>

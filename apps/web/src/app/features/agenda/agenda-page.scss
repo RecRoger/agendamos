@@ -1,0 +1,265 @@
+@use './agenda-shared';
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  @media (min-width: 1024px) {
+    padding: 24px 0;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.new-btn {
+  display: none;
+  @media (min-width: 768px) {
+    display: inline-flex;
+  }
+}
+
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 5;
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.calendar {
+  flex: 3 1 480px;
+}
+
+.day-list {
+  flex: 2 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  h2 {
+    font-size: 18px;
+    white-space: nowrap;
+    @media (min-width: 768px) {
+      font-size: 22px;
+    }
+  }
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ag-text);
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  @media (min-width: 768px) {
+    gap: 8px;
+  }
+}
+
+.weekdays {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ag-text-soft);
+}
+
+.day {
+  position: relative;
+  min-height: 48px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ag-text);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  @media (min-width: 768px) {
+    min-height: 84px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .num {
+    font-size: 15px;
+    font-weight: 500;
+    @media (min-width: 768px) {
+      font-size: 16px;
+    }
+  }
+
+  .count {
+    display: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ag-text-soft);
+    @media (min-width: 768px) {
+      display: block;
+    }
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ag-primary);
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+
+  &.today {
+    border: 2px solid var(--ag-primary);
+    .num {
+      font-weight: 700;
+    }
+  }
+
+  &.selected {
+    background: var(--ag-primary);
+    border-color: var(--ag-primary);
+    color: #fff;
+    .num {
+      font-weight: 700;
+    }
+    .count {
+      color: #fff;
+    }
+    .dot {
+      background: #fff;
+    }
+  }
+}
+
+.session {
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  &.cancelled .info {
+    opacity: 0.6;
+    .name {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.time {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ag-primary);
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.meta {
+  font-size: 14px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.note {
+  font-size: 14px;
+  font-style: italic;
+}
+
+.repeat {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge.off {
+  background: rgba(27, 42, 65, 0.08);
+  color: var(--ag-text-soft);
+}
+
+.empty {
+  margin: 0;
+  padding: 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--ag-text-soft);
+  text-align: center;
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--ag-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}

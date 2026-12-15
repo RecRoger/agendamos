@@ -1,0 +1,127 @@
+<section class="page activities">
+  <header class="head">
+    <div>
+      <h1>Actividades</h1>
+      <p class="muted lead">
+        Tocá una actividad para ver sus horarios, cupo y personas inscritas.
+      </p>
+    </div>
+    <a mat-flat-button routerLink="nueva" class="new-btn">
+      <mat-icon>add</mat-icon> Nueva actividad
+    </a>
+    <a routerLink="nueva" class="new-round" aria-label="Nueva actividad">
+      <mat-icon>add</mat-icon>
+    </a>
+  </header>
+
+  @if (loading() && !cards().length) {
+    <div class="state"><mat-spinner diameter="32" /></div>
+  } @else if (error()) {
+    <div class="glass card state">
+      <p role="alert">{{ error() }}</p>
+      <button mat-button class="btn-glass" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (!cards().length) {
+    <div class="glass card state">
+      <mat-icon class="state-icon" aria-hidden="true">grid_view</mat-icon>
+      <h2>Todavía no hay actividades</h2>
+      <p class="muted">
+        Creá la primera con su cupo, duración y horarios. Las sesiones aparecen
+        solas en la agenda.
+      </p>
+      <a mat-flat-button routerLink="nueva">Nueva actividad</a>
+    </div>
+  } @else {
+    <ul class="list">
+      @for (c of cards(); track c.id) {
+        @let isOpen = open().has(c.id);
+        <li class="glass item">
+          <button
+            type="button"
+            class="item-head"
+            [attr.aria-expanded]="isOpen"
+            [attr.aria-controls]="'panel-' + c.id"
+            (click)="toggle(c.id)"
+          >
+            <span class="titles">
+              <span class="name">{{ c.name }}</span>
+              <span class="muted sub">{{ c.sub }}</span>
+            </span>
+            <span class="side">
+              <span class="badge" [class.empty]="!c.hasPeople">{{
+                c.badge
+              }}</span>
+              <mat-icon class="chevron" [class.up]="isOpen" aria-hidden="true"
+                >expand_more</mat-icon
+              >
+            </span>
+          </button>
+
+          @if (isOpen) {
+            <div
+              class="panel"
+              [id]="'panel-' + c.id"
+              role="region"
+              [attr.aria-label]="'Detalle de ' + c.name"
+            >
+              <div class="rule"></div>
+              @if (c.description) {
+                <p class="description">{{ c.description }}</p>
+              }
+              <div class="cols">
+                <div class="col">
+                  <div>
+                    <h3>Horarios</h3>
+                    @if (c.slots.length) {
+                      <ul class="slots">
+                        @for (s of c.slots; track s.key) {
+                          <li>
+                            <span class="day">{{ s.day }}</span>
+                            <span class="muted">{{ s.time }}</span>
+                          </li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="muted">Sin horarios fijos.</p>
+                    }
+                  </div>
+                  <div>
+                    <h3>Repetición</h3>
+                    <p>{{ c.repeat }}</p>
+                  </div>
+                  <div>
+                    <h3>Cupo</h3>
+                    <p>{{ c.capacity }}</p>
+                  </div>
+                </div>
+                <div class="col">
+                  <h3>Personas inscritas · {{ c.peopleTitle }}</h3>
+                  @if (c.people.length) {
+                    <ul class="people">
+                      @for (p of c.people; track p.id) {
+                        <li>
+                          <span class="initial" aria-hidden="true">{{
+                            p.initial
+                          }}</span>{{ p.name }}
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="muted">
+                      Todavía nadie reservó las próximas sesiones.
+                    </p>
+                  }
+                </div>
+              </div>
+              <div>
+                <a mat-button class="btn-glass edit" [routerLink]="c.id">
+                  <mat-icon>edit</mat-icon> Editar actividad
+                </a>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

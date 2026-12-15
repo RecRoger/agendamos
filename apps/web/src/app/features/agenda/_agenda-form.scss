@@ -1,0 +1,89 @@
+// Piezas de formulario: chips, contadores e interruptores.
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+// ---- Chips ----
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 42, 65, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ag-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.round {
+    width: 44px;
+    padding: 0;
+  }
+
+  &.on {
+    background: var(--ag-primary);
+    border-color: var(--ag-primary);
+    color: #fff;
+  }
+}
+
+// ---- Contadores ----
+.stepper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.step-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(27, 42, 65, 0.14);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ag-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.step-value {
+  min-width: 56px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+
+  .sub {
+    margin: 2px 0 0;
+  }
+}
+
+.switch-label {
+  font-size: 16px;
+  font-weight: 600;
+}

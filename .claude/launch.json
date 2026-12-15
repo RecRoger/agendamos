@@ -2,10 +2,22 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "agendamos-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "name": "api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/concurrently/dist/bin/index.js",
+        "-n",
+        "api,worker",
+        "npm run dev -w @agendamos/api",
+        "npm run dev:worker -w @agendamos/api"
+      ],
       "port": 3000
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@agendamos/web"],
+      "port": 4200
     }
   ]
 }

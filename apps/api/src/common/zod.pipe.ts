@@ -29,11 +29,7 @@ export const zObjectId = z
   .string()
   .regex(/^[a-f\d]{24}$/i, 'Identificador inválido');
 
-export const zEmail = z
-  .email('Email inválido')
-  .trim()
-  .toLowerCase()
-  .max(254);
+export const zEmail = z.email('Email inválido').trim().toLowerCase().max(254);
 
 export const zPassword = z
   .string()

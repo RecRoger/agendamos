@@ -39,7 +39,7 @@ describe('Modelos (e2e)', () => {
     );
   });
 
-  describe('filtro obligatorio por taller', () => {
+  describe('filtro obligatorio por negocio', () => {
     it('falla una consulta sin businessId', async () => {
       const activities = connection.model(M.Activity);
       await expect(activities.find({ active: true })).rejects.toBeInstanceOf(
@@ -67,7 +67,7 @@ describe('Modelos (e2e)', () => {
       ).resolves.toEqual([]);
     });
 
-    it('businesses no lleva el filtro (es la raíz de cada taller)', async () => {
+    it('businesses no lleva el filtro (es la raíz de cada negocio)', async () => {
       await expect(
         connection.model(M.Business).find({}),
       ).resolves.toBeDefined();

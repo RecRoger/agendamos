@@ -7,7 +7,13 @@ import {
   PAYMENT_STATUSES,
   type PaymentStatus,
 } from '@agendamos/shared';
-import { type Id, ObjectId, schemaOptions, type Timestamps, withTenant } from './common.js';
+import {
+  type Id,
+  ObjectId,
+  schemaOptions,
+  type Timestamps,
+  withTenant,
+} from './common.js';
 
 export const BOOKING_SOURCES = ['public', 'staff', 'recovery'] as const;
 export type BookingSource = (typeof BOOKING_SOURCES)[number];
@@ -65,7 +71,11 @@ export const BookingSchema = withTenant(
       recoverableUntil: Date,
       recoveredByBookingId: { type: ObjectId, ref: 'Booking' },
       recoveredFromBookingId: { type: ObjectId, ref: 'Booking' },
-      attendance: { type: String, enum: [...ATTENDANCE_VALUES, null], default: null },
+      attendance: {
+        type: String,
+        enum: [...ATTENDANCE_VALUES, null],
+        default: null,
+      },
       attendanceMarkedBy: { type: ObjectId, ref: 'User' },
       attendanceMarkedAt: Date,
       payment: {
@@ -87,7 +97,12 @@ BookingSchema.index({ sessionId: 1, contactId: 1 }, { unique: true });
 BookingSchema.index({ accessTokenHash: 1 }, { unique: true });
 BookingSchema.index({ businessId: 1, sessionId: 1, status: 1 });
 BookingSchema.index({ businessId: 1, contactId: 1, sessionStartAt: -1 });
-BookingSchema.index({ businessId: 1, contactId: 1, activityId: 1, recoverableUntil: 1 });
+BookingSchema.index({
+  businessId: 1,
+  contactId: 1,
+  activityId: 1,
+  recoverableUntil: 1,
+});
 BookingSchema.index({ businessId: 1, 'payment.status': 1, sessionStartAt: 1 });
-// Job de recordatorios (consulta de sistema sobre todos los talleres).
+// Job de recordatorios (consulta de sistema sobre todos los negocios).
 BookingSchema.index({ status: 1, sessionStartAt: 1 });

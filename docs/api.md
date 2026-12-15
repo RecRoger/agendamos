@@ -35,6 +35,7 @@ Una sola API NestJS, REST + JSON, con prefijo `/api/v1`.
 | 409 | `CAPACITY_BELOW_BOOKED` | Cupo nuevo menor que los lugares ocupados |
 | 409 | `LAST_OWNER` | Dejaría al taller sin dueño activo |
 | 409 | `EMAIL_TAKEN` | Email de usuario ya registrado |
+| 413 | `FILE_TOO_LARGE` | Foto de más de 10 MB |
 | 429 | `RATE_LIMITED` | Límite de pedidos (rutas públicas y de auth) |
 
 - **Límites**: rutas `/auth/*` y `/public/*` con `@nestjs/throttler` por IP (ej. 10/min en login y reservas, 60/min en lecturas).
@@ -78,6 +79,9 @@ Contraseña: mínimo 10 caracteres.
 | --- | --- | --- |
 | GET | `/business` | Datos completos del taller |
 | PATCH | `/business` | `{ name?, slug?, timezone?, vocabulary?, rules?, contact?, currency? }`. Cambiar `timezone` no mueve sesiones ya creadas (son UTC); solo afecta las que se generen después |
+| GET | `/business/page` | Lo que edita "Mi página": `{ name, slug, subtitle, bio, logo, hero, gallery, galleryLayout, contact: { email, instagram, whatsapp } }`. Cada foto es `{ id, url, width, height }` o `null` |
+| PUT | `/business/page` | Mismo cuerpo con ids de foto (`logoId`, `heroId`, `gallery: [id]`). Guarda y publica a la vez. Valida que cada id sea una foto del negocio del tipo correcto; borra las fotos que dejaron de usarse. Instagram acepta `@usuario` y WhatsApp un número: se guardan como link |
+| POST | `/business/images` | `multipart/form-data`: `file` (JPEG, PNG, WebP o AVIF, hasta 10 MB) y `kind` (`logo` \| `hero` \| `gallery`) → `201 { id, url, width, height }`. La foto queda sin usar hasta que se guarda la página |
 
 ## Equipo — `/users` (dueño)
 
@@ -94,29 +98,33 @@ Contraseña: mínimo 10 caracteres.
 | --- | --- | --- | --- |
 | GET | `/activities?active=true` | ambos | |
 | POST | `/activities` | dueño | `{ name, description?, durationMin, defaultCapacity, price?, color? }` |
-| PATCH | `/activities/:id` | dueño | Mismos campos + `active`. No cambia sesiones ya creadas |
+| GET | `/activities/overview?active=true` | dueño | Para el listado: cada item `{ activity, schedules: [Schedule + tutorName], people: [{ id, name }] }`. `people` = personas con alguna reserva confirmada en las próximas sesiones |
+| PATCH | `/activities/:id` | dueño | Mismos campos + `active`. Duración y cupo no cambian sesiones ya creadas (sí al guardar los horarios). `active: false` termina sus series |
+| PUT | `/activities/:id/plan` | dueño | Horarios: `{ slots: [{ weekday, startTime }], intervalWeeks, endsOn \| null, tutorId \| null }` → `{ schedules, affectedSessions, cancelledBookings }`. Una serie activa por hora distinta, con la duración y el cupo de la actividad. Las que coinciden por hora se editan, las que sobran se terminan (ayer) y las horas nuevas se crean desde hoy. `slots: []` termina todas. `CAPACITY_BELOW_BOOKED`, `INVALID_STATE` (archivada) |
 
 ## Clases semanales — `/schedules` (dueño)
 
 | Método | Ruta | Body / notas |
 | --- | --- | --- |
 | GET | `/schedules?active=true` | |
-| GET | `/schedules/:id` | Incluye próximas sesiones |
-| POST | `/schedules` | `{ activityId, tutorId, weekday, startTime, startsOn, endsOn?, durationMin?, capacity? }` → `201`. Genera las sesiones hasta `weeksAhead` en el mismo pedido |
-| PATCH | `/schedules/:id` | `{ tutorId?, weekday?, startTime?, durationMin?, capacity?, notify? }`. Se aplica a sesiones futuras con `isException: false`. Si cambia día u hora y hay reservas, `notify: true` avisa por email. `CAPACITY_BELOW_BOOKED` si corresponde |
-| POST | `/schedules/:id/end` | `{ endsOn, notify }`. Cancela las sesiones posteriores (con crédito de recuperación) |
+| GET | `/schedules/:id` | La serie (las sesiones se piden al calendario) |
+| POST | `/schedules` | `{ activityId, tutorId?, weekdays, intervalWeeks?, startTime, startsOn, endsOn? \| occurrences?, durationMin?, capacity?, published?, note? }` → `201`. `note` se copia a cada sesión. `endsOn` y `occurrences` (2–52) son excluyentes; con `occurrences` el servidor calcula `endsOn`. Genera las sesiones hasta `weeksAhead` en el mismo pedido |
+| PATCH | `/schedules/:id` | `{ tutorId?, weekdays?, intervalWeeks?, startTime?, durationMin?, capacity?, published?, note? }` (`note` vacía la borra). Se aplica a sesiones futuras con `isException: false`; `published`, a todas las futuras. Si cambian días o frecuencia, las fechas que sobran se borran (sin reservas) o se cancelan con crédito (con reservas), y se generan las nuevas. `CAPACITY_BELOW_BOOKED` si corresponde |
+| POST | `/schedules/:id/end` | `{ endsOn }`. Quita las sesiones posteriores igual que PATCH. Una fecha posterior a la actual extiende la serie |
 
-Respuesta de PATCH y end: `{ schedule, affectedSessions: n, notifiedBookings: n }`.
+Respuesta de PATCH y end: `{ schedule, affectedSessions: n, cancelledBookings: n }`.
+
+Avisos por email al mover o cancelar sesiones con reservas (`notify`): se agregan en la fase 5, junto con los emails de cancelación.
 
 ## Sesiones — `/sessions`
 
 | Método | Ruta | Rol | Body / notas |
 | --- | --- | --- | --- |
-| GET | `/sessions?from&to&activityId?&tutorId?` | ambos | Calendario. El tutor recibe solo las suyas. Cada item: `{ id, activity: { id, name, color }, tutor: { id, name }, scheduleId, startAt, endAt, capacity, bookedCount, status, note }` |
+| GET | `/sessions?from&to&activityId?&tutorId?` | ambos | Calendario. El tutor recibe solo las suyas. Cada item: `{ id, activity: { id, name, color }, tutor: { id, name } \| null, scheduleId, startAt, endAt, capacity, bookedCount, status, published, note }` |
 | GET | `/sessions/:id` | ambos* | Detalle |
-| POST | `/sessions` | dueño | Clase suelta: `{ activityId, tutorId, startAt, durationMin?, capacity?, note? }` |
-| PATCH | `/sessions/:id` | dueño | `{ tutorId?, startAt?, durationMin?, capacity?, note?, notify? }`. Marca `isException: true` |
-| POST | `/sessions/:id/cancel` | dueño | `{ reason?, notify }`. Cancela la sesión y sus reservas con crédito |
+| POST | `/sessions` | dueño | Sesión suelta: `{ activityId, tutorId?, startAt, durationMin?, capacity?, published?, note? }` |
+| PATCH | `/sessions/:id` | dueño | `{ tutorId?, startAt?, durationMin?, capacity?, published?, note? }`. Marca `isException: true`, salvo si solo cambia `published`. El horario no se cambia si ya empezó |
+| POST | `/sessions/:id/cancel` | dueño | Cancela la sesión y sus reservas con crédito → `{ session, cancelledBookings }`. `reason` y `notify` llegan con los emails (fase 5) |
 | GET | `/sessions/:id/bookings` | ambos* | Lista de la clase: `{ bookingId, contact: { id, name, phone }, status, attendance, source, payment }` (el tutor no recibe `payment`) |
 | PUT | `/sessions/:id/attendance` | ambos* | `{ items: [{ bookingId, attendance: "present" \| "absent" \| null }] }` → `200` lista actualizada. Solo reservas confirmadas; se permite desde 1 h antes del inicio |
 
@@ -187,9 +195,10 @@ Lo que usa la página de reserva (`/t/{slug}`) y la de gestión de reserva (`/r/
 
 | Método | Ruta | Body / respuesta |
 | --- | --- | --- |
-| GET | `/public/businesses/:slug` | `{ name, vocabulary, contact, timezone, currency, rules: { cancelHoursBefore, recoveryDays }, consentText: { version, dataProcessing, messages } }` |
-| GET | `/public/businesses/:slug/activities` | Actividades activas: `{ id, name, description, durationMin, price }` |
-| GET | `/public/businesses/:slug/sessions?from&to&activityId?` | Sesiones reservables: `{ id, activityId, startAt, endAt, tutorName, spotsLeft }`. No expone a otros alumnos |
+| GET | `/public/businesses/:slug` | `{ name, vocabulary, contact: { email, instagram, whatsapp }, timezone, currency, rules: { cancelHoursBefore, recoveryDays }, consentText: { version, dataProcessing, messages }, page: { subtitle, bio, logo, hero, gallery, galleryLayout }, team: [{ name }] }`. `team`: personas activas del negocio, solo nombre. La página muestra la galería solo si hay fotos y el equipo solo si hay más de una persona. `consentText` llega con la reserva pública (historia 4) |
+| GET | `/public/businesses/:slug/activities` | Actividades activas: `{ id, name, description, durationMin, defaultCapacity, price, schedules: [{ weekdays, startTime, durationMin, intervalWeeks }] }`. `schedules`: series activas y abiertas a reserva |
+| GET | `/public/businesses/:slug/images/:id` | El archivo WebP. `Cache-Control: public, max-age=31536000, immutable` (una foto nunca cambia) |
+| GET | `/public/businesses/:slug/sessions?from&to&activityId?` | Sesiones reservables (solo `published: true`): `{ id, activityId, startAt, endAt, tutorName, spotsLeft }`. No expone a otros alumnos |
 | POST | `/public/businesses/:slug/bookings` | `{ sessionId, name, email, phone, consent: { dataProcessing: true, messages: boolean, textVersion } }` → `201 { booking, manageUrl }`. Envía la confirmación con el mismo link |
 | GET | `/public/bookings/:token` | `{ business, activity, session, status, cancelDeadline, canCancel, willGetRecovery, recoverableUntil, recoveredBy }` |
 | POST | `/public/bookings/:token/cancel` | `200 { status, cancelledInTime, recoverableUntil }`. Siempre se puede cancelar antes del inicio; fuera de plazo no hay crédito |

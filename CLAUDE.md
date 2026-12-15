@@ -65,6 +65,7 @@ Detalle en docs/modelo-datos.md y docs/api.md (ambos aprobados el 2026-12-10).
 - Recuperación: crédito en la reserva cancelada a tiempo, misma actividad, vence a `recoveryDays` de la clase perdida
 - Pagos: estado propio por reserva (pending, partial, paid, waived, refunded), independiente de la clase
 - ODM: Mongoose. Auth: email + contraseña, JWT + refresh en cookie httpOnly
+- Vocabulario genérico en la app: "negocio" y "sesión" (no "taller" ni "clase"); cada negocio puede personalizar sus palabras con `vocabulary`
 
 ## Forma de trabajo
 - Primero diseñar y acordar: docs/modelo-datos.md y docs/api.md. No escribir código antes.

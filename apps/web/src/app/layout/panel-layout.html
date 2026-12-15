@@ -1,0 +1,123 @@
+<app-glow-background />
+
+<div class="shell">
+  <!-- Escritorio: barra lateral -->
+  <aside class="sidebar glass">
+    <div class="sidebar-top">
+      <a routerLink="/app" aria-label="Agendamos, inicio del panel"
+        ><app-brand-logo
+      /></a>
+      <nav aria-label="Secciones" class="side-nav">
+        @for (item of navItems(); track item.label) {
+          @if (item.path) {
+            <a
+              class="side-link"
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: item.path === '/app' }"
+            >
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>{{
+                item.label
+              }}
+            </a>
+          } @else {
+            <span class="side-link soon" aria-disabled="true">
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>{{
+                item.label
+              }}
+              <span class="soon-tag">Pronto</span>
+            </span>
+          }
+        }
+      </nav>
+    </div>
+
+    @if (bookingUrl()) {
+      <div class="booking-box">
+        <span class="booking-title">Tu link de reservas</span>
+        <span class="muted booking-text"
+          >Compartilo con tus alumnos para que reserven solos.</span
+        >
+        <button
+          mat-flat-button
+          type="button"
+          class="booking-btn"
+          (click)="copyBookingUrl()"
+        >
+          <mat-icon>content_copy</mat-icon> Copiar link
+        </button>
+      </div>
+    }
+  </aside>
+
+  <div class="main-col">
+    <!-- Barra superior: logo en celular, cuenta siempre -->
+    <header class="topbar">
+      <a
+        routerLink="/app"
+        class="mobile-brand"
+        aria-label="Agendamos, inicio del panel"
+      >
+        <app-brand-logo />
+      </a>
+      <span class="business">{{ auth.business()?.name }}</span>
+      <button
+        type="button"
+        class="avatar glass"
+        [matMenuTriggerFor]="userMenu"
+        [attr.aria-label]="'Cuenta de ' + auth.user()?.name"
+      >
+        {{ initials() }}
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before" class="glass-menu">
+        <div class="menu-user">
+          <strong>{{ auth.user()?.name }}</strong>
+          <span class="muted">{{ auth.user()?.email }}</span>
+        </div>
+        <mat-divider />
+        @if (auth.user()?.role === 'owner') {
+          <a mat-menu-item routerLink="/app/mi-pagina">
+            <mat-icon>public</mat-icon>
+            <span>Mi página</span>
+          </a>
+        }
+        @if (bookingUrl()) {
+          <button mat-menu-item (click)="copyBookingUrl()">
+            <mat-icon>content_copy</mat-icon>
+            <span>Copiar link de reservas</span>
+          </button>
+        }
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<!-- Celular: barra inferior -->
+<nav aria-label="Secciones" class="bottom-nav glass">
+  @for (item of mobileItems(); track item.label) {
+    @if (item.path) {
+      <a
+        class="bottom-link"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: item.path === '/app' }"
+      >
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>{{ item.label }}
+      </a>
+    } @else {
+      <span class="bottom-link soon" aria-disabled="true">
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>{{ item.label }}
+      </span>
+    }
+  }
+</nav>
